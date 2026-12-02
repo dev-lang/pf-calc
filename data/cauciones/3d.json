@@ -3,7 +3,7 @@
   "plazo_dias": 3,
   "descripcion": "Caución bursátil en pesos a 3 días, TNA % (apertura, máximo, mínimo, cierre)",
   "fuente": "Rava Bursátil - https://www.rava.com/perfil/CAUCION%203D",
-  "actualizado": "2026-11-30",
+  "actualizado": "2026-12-01",
   "serie": [
     {"fecha":"2026-05-18","apertura":23,"maximo":23,"minimo":23,"cierre":23},
     {"fecha":"2026-05-19","apertura":20.5,"maximo":20.5,"minimo":20.5,"cierre":20.5},
@@ -71,6 +71,7 @@
     {"fecha":"2026-11-02","apertura":20.5,"maximo":25,"minimo":10,"cierre":19.1},
     {"fecha":"2026-11-13","apertura":16.3,"maximo":21.9,"minimo":9,"cierre":9},
     {"fecha":"2026-11-27","apertura":20,"maximo":24.5,"minimo":12.1,"cierre":12.4},
-    {"fecha":"2026-11-30","apertura":18,"maximo":28.5,"minimo":18,"cierre":19}
+    {"fecha":"2026-11-30","apertura":18,"maximo":28.5,"minimo":18,"cierre":19},
+    {"fecha":"2026-12-01","apertura":18.4,"maximo":24,"minimo":18.4,"cierre":19.1}
   ]
 }
