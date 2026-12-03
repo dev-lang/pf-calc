@@ -1,15 +1,15 @@
 {
   "descripcion": "Último cierre (TNA %) de cada plazo de caución bursátil en pesos",
   "fuente": "Rava Bursátil - https://www.rava.com",
-  "actualizado": "2026-12-02",
+  "actualizado": "2026-12-03",
   "plazos": [
     {
       "plazo_dias": 1,
       "archivo": "1d.json",
-      "dias_con_dato": 102,
+      "dias_con_dato": 103,
       "desde": "2026-05-18",
-      "fecha": "2026-12-02",
-      "cierre": 24
+      "fecha": "2026-12-03",
+      "cierre": 25.5
     },
     {
       "plazo_dias": 2,
@@ -17,7 +17,7 @@
       "dias_con_dato": 75,
       "desde": "2026-05-18",
       "fecha": "2026-12-02",
-      "cierre": 23
+      "cierre": 19.6
     },
     {
       "plazo_dias": 3,
@@ -46,18 +46,18 @@
     {
       "plazo_dias": 7,
       "archivo": "7d.json",
-      "dias_con_dato": 119,
+      "dias_con_dato": 120,
       "desde": "2026-05-19",
-      "fecha": "2026-12-02",
-      "cierre": 23.9
+      "fecha": "2026-12-03",
+      "cierre": 25
     },
     {
       "plazo_dias": 14,
       "archivo": "14d.json",
-      "dias_con_dato": 122,
+      "dias_con_dato": 123,
       "desde": "2026-05-18",
-      "fecha": "2026-12-02",
-      "cierre": 23.5
+      "fecha": "2026-12-03",
+      "cierre": 25.5
     },
     {
       "plazo_dias": 30,
