@@ -217,8 +217,9 @@ body {
 }
 
 .sidebar-stat-card {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    /* Fondo oscurecido: el texto chico en blanco sobre el violeta no llegaba a AA (4,5:1) */
+    background: rgba(18, 14, 52, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: var(--radius-md);
     padding: 10px 14px;
     margin: 0 2px 14px;
@@ -232,8 +233,8 @@ body {
 }
 
 .sidebar-stat-label {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.75);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.92);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -246,8 +247,8 @@ body {
 }
 
 .sidebar-stat-meta {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .sidebar-stat-card.stat-error .sidebar-stat-valor {
@@ -427,11 +428,11 @@ button {
 }
 
 .tab-group-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.85);
     padding: 0 14px 2px;
 }
 
@@ -474,6 +475,12 @@ button {
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-bottom: var(--space-4);
+}
+
+/* Contexto (mejor/peor tasa) debajo del cálculo */
+.calc-layout + .boxes-row {
+    margin-top: var(--space-4);
+    margin-bottom: 0;
 }
 
 .boxes-row .cotizaciones-box {
@@ -719,7 +726,7 @@ button {
     }
 
     .sidebar-stat-label {
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .sidebar-stat-valor {
@@ -756,6 +763,7 @@ button {
         width: auto;
         font-size: 13px;
         padding: 8px 12px;
+        min-height: 44px;
         gap: 6px;
     }
 
@@ -923,6 +931,37 @@ button {
     margin-top: 0;
 }
 
+/* Mismo orden en todas las pestañas: opciones a la izquierda, Exportar y Compartir juntos a la derecha */
+.chart-toolbar-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* "Ver más" dentro de los recuadros de info */
+.info-mas {
+    display: inline;
+}
+
+.info-mas summary {
+    display: inline;
+    cursor: pointer;
+    color: var(--brand-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.info-mas[open] summary {
+    display: none;
+}
+
+.info-mas[open] {
+    display: block;
+    margin-top: 6px;
+}
+
 .chart-canvas-wrap {
     position: relative;
     height: 320px;
@@ -968,10 +1007,25 @@ button {
 }
 
 .checkbox-inline input[type="checkbox"] {
-    width: auto;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
     padding: 0;
+    margin: 0;
     border: none;
     accent-color: var(--brand-text);
+    cursor: pointer;
+}
+
+.checkbox-inline {
+    cursor: pointer;
+}
+
+/* En pantallas táctiles toda la etiqueta es el área de toque (44px de alto) */
+@media (pointer: coarse) {
+    .checkbox-inline {
+        min-height: 44px;
+    }
 }
 
 /* ===== Inputs con prefijo / sufijo ($, US$, %, días) ===== */
@@ -1185,6 +1239,8 @@ input[aria-invalid="true"] {
         align-self: center;
         flex: 0 0 auto;
         margin: 0 0 0 6px;
+        min-height: 44px;
+        padding: 0 14px;
     }
 }
 
@@ -1264,7 +1320,7 @@ a:focus-visible,
 
 .dvsi-real {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-muted);
 }
 
@@ -1545,4 +1601,67 @@ a:focus-visible,
 
 .aviso-dato-viejo[hidden] {
     display: none;
+}
+
+/* ===== Barra de resultado fija (celular) ===== */
+.resumen-movil {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .resumen-movil:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        min-height: 56px;
+        padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+        border: none;
+        border-top: 1px solid var(--border-medium);
+        background: var(--surface);
+        color: var(--text-body);
+        box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.12);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .resumen-movil-texto {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .resumen-movil-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .resumen-movil-valor {
+        font-size: 1.2em;
+        font-weight: 700;
+        color: var(--brand-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .resumen-movil-ir {
+        flex: 0 0 auto;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--brand-text);
+    }
+
+    body.con-resumen-movil {
+        padding-bottom: 64px;
+    }
 }

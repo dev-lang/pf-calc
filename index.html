@@ -69,7 +69,7 @@
                     <button class="tab-btn" onclick="switchTab('ipc')" aria-controls="ipc"><span class="tab-icon" aria-hidden="true">🛒</span> <span class="tab-label">Inflación (IPC)</span><span class="tab-short">IPC</span></button>
                     <button class="tab-btn" onclick="switchTab('calc-inflacion')" aria-controls="calc-inflacion"><span class="tab-icon" aria-hidden="true">🧮</span> <span class="tab-label">Calc. Inflación entre Fechas</span><span class="tab-short">Inflación</span></button>
                     <button class="tab-btn" onclick="switchTab('riesgopais')" aria-controls="riesgopais"><span class="tab-icon" aria-hidden="true">🌎</span> <span class="tab-label">Riesgo País</span><span class="tab-short">Riesgo país</span></button>
-                    <button class="tab-btn" onclick="switchTab('cauciones-historico')" aria-controls="cauciones-historico"><span class="tab-icon" aria-hidden="true">📉</span> <span class="tab-label">Cauciones (Histórico)</span><span class="tab-short">Cauciones</span></button>
+                    <button class="tab-btn" onclick="switchTab('cauciones-historico')" aria-controls="cauciones-historico"><span class="tab-icon" aria-hidden="true">📉</span> <span class="tab-label">Cauciones (Histórico)</span><span class="tab-short">Tasas caución</span></button>
                 </div>
                 <button type="button" class="theme-toggle" data-theme-toggle>Tema: Auto</button>
             </nav>
@@ -332,34 +332,6 @@
                 <strong>Tip:</strong> Esta calculadora te ayuda a determinar el rendimiento de tu plazo fijo considerando diferentes tipos de capitalización de intereses.
             </div>
 
-            <div class="boxes-row">
-                <div class="cotizaciones-box mejor-tasa-box" id="mejorTasaBox">
-                    <h3>Mejor Tasa Actual</h3>
-                    <div class="cotizacion-item">
-                        <span>Banco líder:</span>
-                        <span class="precio-dolar" id="mejorTasaBanco">Cargando...</span>
-                    </div>
-                    <div class="cotizacion-item">
-                        <span>TNA a 30 días:</span>
-                        <span class="precio-dolar" id="mejorTasaValor">Cargando...</span>
-                    </div>
-                    <div class="cotizacion-meta" id="mejorTasaMeta">Consultando tasas de todos los bancos...</div>
-                </div>
-
-                <div class="cotizaciones-box peor-tasa-box" id="peorTasaBox">
-                    <h3>Peor Tasa Actual</h3>
-                    <div class="cotizacion-item">
-                        <span>Banco:</span>
-                        <span class="precio-dolar" id="peorTasaBanco">Cargando...</span>
-                    </div>
-                    <div class="cotizacion-item">
-                        <span>TNA a 30 días:</span>
-                        <span class="precio-dolar" id="peorTasaValor">Cargando...</span>
-                    </div>
-                    <div class="cotizacion-meta" id="peorTasaMeta">Consultando tasas de todos los bancos...</div>
-                </div>
-            </div>
-
             <form id="calculatorForm">
                 <div class="form-row">
                     <div class="form-group">
@@ -376,8 +348,8 @@
                 <div class="form-group">
                     <label for="fuenteTasa">Fuente de tasa</label>
                     <select id="fuenteTasa" name="fuenteTasa" onchange="toggleFuenteTasaPlazoFijo()">
+                        <option value="banco" selected>Banco (tasa a 30 días)</option>
                         <option value="personalizada">Personalizada</option>
-                        <option value="banco">Banco (tasa a 30 días)</option>
                     </select>
                 </div>
 
@@ -427,6 +399,34 @@
                         <span class="result-label">Rendimiento mensual promedio:</span>
                         <span class="result-value" id="rendimientoMensual">0%</span>
                     </div>
+                </div>
+            </div>
+
+            <div class="boxes-row">
+                <div class="cotizaciones-box mejor-tasa-box" id="mejorTasaBox">
+                    <h3>Mejor Tasa Actual</h3>
+                    <div class="cotizacion-item">
+                        <span>Banco líder:</span>
+                        <span class="precio-dolar" id="mejorTasaBanco">Cargando...</span>
+                    </div>
+                    <div class="cotizacion-item">
+                        <span>TNA a 30 días:</span>
+                        <span class="precio-dolar" id="mejorTasaValor">Cargando...</span>
+                    </div>
+                    <div class="cotizacion-meta" id="mejorTasaMeta">Consultando tasas de todos los bancos...</div>
+                </div>
+
+                <div class="cotizaciones-box peor-tasa-box" id="peorTasaBox">
+                    <h3>Peor Tasa Actual</h3>
+                    <div class="cotizacion-item">
+                        <span>Banco:</span>
+                        <span class="precio-dolar" id="peorTasaBanco">Cargando...</span>
+                    </div>
+                    <div class="cotizacion-item">
+                        <span>TNA a 30 días:</span>
+                        <span class="precio-dolar" id="peorTasaValor">Cargando...</span>
+                    </div>
+                    <div class="cotizacion-meta" id="peorTasaMeta">Consultando tasas de todos los bancos...</div>
                 </div>
             </div>
         </div>
@@ -1053,7 +1053,11 @@
             <h1>Riesgo País (Histórico)</h1>
 
             <div class="info">
-                <strong>Info:</strong> Evolución diaria del Riesgo País (EMBI+ Argentina, en puntos básicos), con variación respecto al día hábil anterior. Fuente: Ámbito, vía ArgentinaDatos. ⚠️ Esta fuente puede tener un rezago de algunos días hábiles respecto al valor de mercado en tiempo real — la fecha del "Último dato publicado" de abajo siempre refleja el dato más reciente que la API tiene disponible.
+                <strong>Info:</strong> Evolución diaria del Riesgo País (EMBI+ Argentina, en puntos básicos), con variación respecto al día hábil anterior.
+                <details class="info-mas">
+                    <summary>Ver más</summary>
+                    Fuente: Ámbito, vía ArgentinaDatos. Puede tener un rezago de algunos días hábiles respecto al valor de mercado en tiempo real: la fecha del "Último dato publicado" de abajo siempre refleja el dato más reciente que la API tiene disponible.
+                </details>
             </div>
 
             <div class="cotizaciones-box riesgo-box" id="riesgoPaisResumenBox">
@@ -1439,6 +1443,11 @@
                     .map(({ nombre, tasa }) => `<option value="${nombre}" data-tasa="${tasa}">${nombre} (${formatPct(tasa, 2)})</option>`)
                     .join('');
 
+                // Por defecto queda elegido el banco que mejor paga (si hay un banco guardado
+                // o compartido en el link, ux.js lo aplica después y tiene prioridad)
+                if (fuenteTasa.value === 'banco' && !selectBanco.value) {
+                    selectBanco.selectedIndex = 1;
+                }
                 if (fuenteTasa.value === 'banco') {
                     actualizarTasaDesdeBanco();
                 }
@@ -1596,11 +1605,12 @@
         // ==========================================
         // RIESGO PAÍS (ArgentinaDatos, fuente: Ámbito)
         // ==========================================
+        // dd/mm/aaaa, igual que el resto del sitio
         function formatearFechaCorta(fechaStr) {
-            const partes = String(fechaStr).split('-');
+            const partes = String(fechaStr).slice(0, 10).split('-');
             if (partes.length !== 3) return fechaStr;
             const [anio, mes, dia] = partes;
-            return `${dia}/${mes}/${anio.slice(2)}`;
+            return `${dia}/${mes}/${anio}`;
         }
 
         async function cargarRiesgoPais() {

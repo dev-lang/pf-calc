@@ -349,6 +349,8 @@
 
         const hayResultado = resultados.style.display !== 'none';
         if (hayResultado) actualizarDestacado(formId, resultados);
+        resumenes[formId] = hayResultado && DESTACADOS[formId] ? DESTACADOS[formId]() : null;
+        refrescarBarraResumen();
 
         const columna = resultados.closest('.calc-result-col') || resultados.parentElement;
         const vacio = columna.querySelector('.results-empty');
@@ -380,6 +382,52 @@
     }
 
     // ------------------------------------------
+    // Barra de resultado fija (solo celular)
+    // ------------------------------------------
+    // En el celular el resultado queda debajo del formulario: mientras la persona
+    // completa los campos, una barra abajo muestra el número principal y lleva al detalle.
+
+    const resumenes = {};
+    const resultadoVisible = {};
+    let barraResumen = null;
+    const observador = 'IntersectionObserver' in window
+        ? new IntersectionObserver(entradas => {
+            entradas.forEach(e => { resultadoVisible[e.target.dataset.formId] = e.isIntersecting; });
+            refrescarBarraResumen();
+        })
+        : null;
+
+    function crearBarraResumen() {
+        barraResumen = document.createElement('button');
+        barraResumen.type = 'button';
+        barraResumen.className = 'resumen-movil';
+        barraResumen.hidden = true;
+        barraResumen.innerHTML = '<span class="resumen-movil-texto"><span class="resumen-movil-label"></span><span class="resumen-movil-valor"></span></span><span class="resumen-movil-ir">Ver detalle ↓</span>';
+        barraResumen.addEventListener('click', () => {
+            const formId = barraResumen.dataset.formId;
+            const columna = document.querySelector(`.calc-result-col[data-form-id="${formId}"]`);
+            if (columna) columna.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.body.appendChild(barraResumen);
+    }
+
+    function refrescarBarraResumen() {
+        if (!barraResumen || !observador) return;
+        const activa = document.querySelector('.tab-content.active');
+        const form = activa && Object.keys(resumenes).map(id => document.getElementById(id))
+            .find(f => f && activa.contains(f));
+        const resumen = form && resumenes[form.id];
+        const mostrar = Boolean(resumen && resumen.valor && resultadoVisible[form.id] === false);
+        barraResumen.hidden = !mostrar;
+        document.body.classList.toggle('con-resumen-movil', mostrar);
+        if (!mostrar) return;
+        barraResumen.dataset.formId = form.id;
+        barraResumen.querySelector('.resumen-movil-label').textContent = resumen.etiqueta;
+        barraResumen.querySelector('.resumen-movil-valor').textContent = resumen.valor;
+        barraResumen.setAttribute('aria-label', `${resumen.etiqueta} ${resumen.valor}. Ver detalle del resultado`);
+    }
+
+    // ------------------------------------------
     // Layout: formulario + resultado
     // ------------------------------------------
 
@@ -390,6 +438,8 @@
 
         const columna = document.createElement('div');
         columna.className = 'calc-result-col';
+        columna.dataset.formId = formId;
+        if (observador && DESTACADOS[formId]) observador.observe(columna);
 
         const vacio = document.createElement('div');
         vacio.className = 'results-empty';
@@ -763,6 +813,7 @@
         window.switchTab = function (tabName) {
             original(tabName);
             sincronizarNavegacion();
+            refrescarBarraResumen();
         };
         sincronizarNavegacion();
 
@@ -791,6 +842,8 @@
             if (control) label.htmlFor = control.id;
         });
     }
+
+    crearBarraResumen();
 
     window.pfUx = { recalcular, restaurarComparador, parsearNumero, construirLink };
 

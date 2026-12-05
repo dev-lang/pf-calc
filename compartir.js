@@ -994,7 +994,17 @@
             boton.setAttribute('aria-expanded', 'false');
             boton.textContent = 'Compartir';
             boton.addEventListener('click', () => abrir(id, boton));
-            destino.appendChild(boton);
+            if (destino.classList.contains('chart-toolbar')) {
+                // Exportar y Compartir juntos, a la derecha de las opciones del gráfico
+                const grupo = document.createElement('div');
+                grupo.className = 'chart-toolbar-acciones';
+                const exportar = destino.querySelector(':scope > button');
+                destino.appendChild(grupo);
+                if (exportar) grupo.appendChild(exportar);
+                grupo.appendChild(boton);
+            } else {
+                destino.appendChild(boton);
+            }
         });
     }
 
