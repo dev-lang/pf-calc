@@ -1,39 +1,39 @@
 {
   "descripcion": "Último cierre (TNA %) de cada plazo de caución bursátil en pesos",
   "fuente": "Rava Bursátil - https://www.rava.com",
-  "actualizado": "2026-12-11",
+  "actualizado": "2026-12-15",
   "plazos": [
     {
       "plazo_dias": 1,
       "archivo": "1d.json",
-      "dias_con_dato": 105,
+      "dias_con_dato": 107,
       "desde": "2026-05-18",
-      "fecha": "2026-12-10",
-      "cierre": 27.1
+      "fecha": "2026-12-15",
+      "cierre": 23.9
     },
     {
       "plazo_dias": 2,
       "archivo": "2d.json",
-      "dias_con_dato": 76,
+      "dias_con_dato": 78,
       "desde": "2026-05-18",
-      "fecha": "2026-12-09",
-      "cierre": 20.3
+      "fecha": "2026-12-15",
+      "cierre": 23.5
     },
     {
       "plazo_dias": 3,
       "archivo": "3d.json",
-      "dias_con_dato": 69,
+      "dias_con_dato": 71,
       "desde": "2026-05-18",
-      "fecha": "2026-12-11",
-      "cierre": 17
+      "fecha": "2026-12-15",
+      "cierre": 23.8
     },
     {
       "plazo_dias": 4,
       "archivo": "4d.json",
-      "dias_con_dato": 71,
+      "dias_con_dato": 72,
       "desde": "2026-05-18",
-      "fecha": "2026-12-11",
-      "cierre": 15.5
+      "fecha": "2026-12-14",
+      "cierre": 23.8
     },
     {
       "plazo_dias": 5,
@@ -46,26 +46,26 @@
     {
       "plazo_dias": 7,
       "archivo": "7d.json",
-      "dias_con_dato": 124,
+      "dias_con_dato": 126,
       "desde": "2026-05-19",
-      "fecha": "2026-12-11",
-      "cierre": 18.1
+      "fecha": "2026-12-15",
+      "cierre": 23.7
     },
     {
       "plazo_dias": 14,
       "archivo": "14d.json",
-      "dias_con_dato": 125,
+      "dias_con_dato": 127,
       "desde": "2026-05-18",
-      "fecha": "2026-12-09",
-      "cierre": 23.5
+      "fecha": "2026-12-15",
+      "cierre": 24.9
     },
     {
       "plazo_dias": 30,
       "archivo": "30d.json",
-      "dias_con_dato": 67,
+      "dias_con_dato": 69,
       "desde": "2026-05-25",
-      "fecha": "2026-12-09",
-      "cierre": 25.9
+      "fecha": "2026-12-15",
+      "cierre": 24.5
     }
   ]
 }
