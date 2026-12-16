@@ -75,6 +75,6 @@
     {"fecha":"2026-12-01","apertura":18.4,"maximo":24,"minimo":18.4,"cierre":19.1},
     {"fecha":"2026-12-11","apertura":24.4,"maximo":25.5,"minimo":16.5,"cierre":17},
     {"fecha":"2026-12-14","apertura":21,"maximo":26.5,"minimo":21,"cierre":23.6},
-    {"fecha":"2026-12-15","apertura":21.1,"maximo":25,"minimo":21.1,"cierre":23.8}
+    {"fecha":"2026-12-15","apertura":21.1,"maximo":25,"minimo":18.6,"cierre":18.9}
   ]
 }

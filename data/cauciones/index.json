@@ -9,7 +9,7 @@
       "dias_con_dato": 107,
       "desde": "2026-05-18",
       "fecha": "2026-12-15",
-      "cierre": 23.9
+      "cierre": 14
     },
     {
       "plazo_dias": 2,
@@ -17,7 +17,7 @@
       "dias_con_dato": 78,
       "desde": "2026-05-18",
       "fecha": "2026-12-15",
-      "cierre": 23.5
+      "cierre": 17.8
     },
     {
       "plazo_dias": 3,
@@ -25,7 +25,7 @@
       "dias_con_dato": 71,
       "desde": "2026-05-18",
       "fecha": "2026-12-15",
-      "cierre": 23.8
+      "cierre": 18.9
     },
     {
       "plazo_dias": 4,
@@ -49,7 +49,7 @@
       "dias_con_dato": 126,
       "desde": "2026-05-19",
       "fecha": "2026-12-15",
-      "cierre": 23.7
+      "cierre": 19
     },
     {
       "plazo_dias": 14,
@@ -57,7 +57,7 @@
       "dias_con_dato": 127,
       "desde": "2026-05-18",
       "fecha": "2026-12-15",
-      "cierre": 24.9
+      "cierre": 25
     },
     {
       "plazo_dias": 30,
@@ -65,7 +65,7 @@
       "dias_con_dato": 69,
       "desde": "2026-05-25",
       "fecha": "2026-12-15",
-      "cierre": 24.5
+      "cierre": 24.1
     }
   ]
 }
