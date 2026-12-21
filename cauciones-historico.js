@@ -11,10 +11,12 @@
 //   3. Caución vs inflación: tasa del mes (TNA promedio capitalizada a diario) contra el IPC, y tasa real
 //   4. Tabla mensual por plazo (promedio, mín.–máx. y días con dato)
 
-/* global Chart, parametroCompartido, leerDatosLocales, mostrarAvisoCaucion */
+/* global Chart, colorSerie, colorTema, parametroCompartido, leerDatosLocales, mostrarAvisoCaucion */
 
 const CH_PLAZOS = [1, 2, 3, 4, 5, 7, 14, 30];
-const CH_COLORES = { 1: '#667eea', 2: '#9f7aea', 3: '#f7931e', 4: '#c9a227', 5: '#e67e22', 7: '#d946ef', 14: '#e74c3c', 30: '#2b8fd9' };
+// Cada plazo tiene siempre su color (--serie-N del tema); los que se ven por defecto (1 y 7 días) van primero
+const CH_SLOT = { 1: 1, 7: 2, 30: 3, 14: 4, 2: 5, 3: 6, 4: 7, 5: 8 };
+const chColor = d => (typeof colorSerie === 'function' ? colorSerie(CH_SLOT[d]) : '#257de0');
 const CH_STORAGE_KEY = 'pfcalc.caucionesHistorico';
 const CH_DEFECTO = [1, 7];
 
@@ -338,8 +340,8 @@ function chRenderGrafico() {
                         type: 'line',
                         label: 'Promedio últimos 30 días',
                         data: disponibles.map(d => chPromedio30(chSeries[d]).prom),
-                        borderColor: '#764ba2',
-                        backgroundColor: '#764ba2',
+                        borderColor: colorTema('--text-title'),
+                        backgroundColor: colorTema('--text-title'),
                         borderWidth: 3,
                         pointRadius: 5,
                         tension: 0.25,
@@ -349,8 +351,8 @@ function chRenderGrafico() {
                         type: 'bar',
                         label: 'Último cierre',
                         data: ultimos.map(p => p.cierre),
-                        backgroundColor: disponibles.map(d => chAlpha(CH_COLORES[d], 0.7)),
-                        borderColor: disponibles.map(d => CH_COLORES[d]),
+                        backgroundColor: disponibles.map(d => chAlpha(chColor(d), 0.7)),
+                        borderColor: disponibles.map(d => chColor(d)),
                         borderWidth: 1,
                         borderRadius: 6,
                         order: 2
@@ -391,8 +393,8 @@ function chRenderGrafico() {
                 datasets: plazos.map(d => ({
                     label: chDias(d),
                     data: meses.map(m => (mensual[d].get(m) ? mensual[d].get(m).prom : null)),
-                    backgroundColor: chAlpha(CH_COLORES[d], 0.75),
-                    borderColor: CH_COLORES[d],
+                    backgroundColor: chAlpha(chColor(d), 0.75),
+                    borderColor: chColor(d),
                     borderWidth: 1,
                     borderRadius: 4
                 }))
@@ -415,7 +417,7 @@ function chRenderGrafico() {
         const serie = chFiltrar(d);
         const porFecha = new Map(serie.map(p => [p.fecha, p]));
         const mm = new Map(chMediaMovil(serie).map((v, i) => [serie[i].fecha, v]));
-        const color = CH_COLORES[d];
+        const color = chColor(d);
         if (franja) {
             datasets.push({
                 label: 'Máximo del día', esFranja: true,
@@ -470,7 +472,7 @@ function chRenderReal() {
 
     if (!chSeries[dias] || !chInflacion) {
         resumen.innerHTML = '';
-        meta.textContent = chInflacion ? `Sin datos para ${chDias(dias)}.` : '⚠️ No se pudo obtener la inflación mensual.';
+        meta.textContent = chInflacion ? `Sin datos para ${chDias(dias)}.` : 'No se pudo obtener la inflación mensual.';
         return;
     }
 
@@ -507,8 +509,8 @@ function chRenderReal() {
                 {
                     label: `Caución ${chDias(dias)} (tasa del mes)`,
                     data: filas.map(f => f.caucion),
-                    backgroundColor: chAlpha(CH_COLORES[dias], 0.75),
-                    borderColor: CH_COLORES[dias],
+                    backgroundColor: chAlpha(chColor(dias), 0.75),
+                    borderColor: chColor(dias),
                     borderWidth: 1,
                     borderRadius: 4,
                     order: 1
@@ -598,7 +600,7 @@ async function chCambioPlazos() {
     chRenderGrafico();
     chRenderTabla();
     chRenderResumen();
-    if (fallidos.length) chEl('chAviso').textContent = `⚠️ No se pudo cargar: ${fallidos.map(chDias).join(', ')}.`;
+    if (fallidos.length) chEl('chAviso').textContent = `No se pudo cargar: ${fallidos.map(chDias).join(', ')}.`;
 }
 
 async function chCambioVista() {
@@ -691,7 +693,7 @@ async function initCaucionesHistorico(forzar = false) {
     if (fallidos.length === necesarios.length) {
         chInicializado = false; // permite reintentar al volver a la pestaña
         box.classList.add('cotizacion-error');
-        meta.textContent = '⚠️ No se pudo cargar el histórico de cauciones. Reintentá con el botón de abajo.';
+        meta.textContent = 'No se pudo cargar el histórico de cauciones. Reintentá con el botón de abajo.';
         return;
     }
     fallidos.forEach(d => {

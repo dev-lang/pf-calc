@@ -41,11 +41,13 @@
     const DESTACADOS = {
         calculatorForm: () => ({
             etiqueta: 'Ganás',
+            tono: 'up',
             valor: texto('intereses'),
             detalle: `Capital final ${texto('capitalFinal')} · ${texto('rendimientoTotal')} en el período`
         }),
         caucionesForm: () => ({
             etiqueta: 'Interés neto',
+            tono: 'up',
             valor: texto('interesesNetos'),
             detalle: `TNA efectiva ${texto('tnaEfectiva')} · Capital final ${texto('capitalFinalCaucion')}`
         }),
@@ -375,7 +377,9 @@
             hero.innerHTML = '<span class="result-hero-label"></span><span class="result-hero-value"></span><span class="result-hero-detail"></span>';
             resultados.prepend(hero);
         }
-        const { etiqueta, valor, detalle } = generador();
+        const { etiqueta, valor, detalle, tono } = generador();
+        // Verde solo cuando el número principal es una ganancia
+        hero.classList.toggle('result-hero--up', tono === 'up' && !/^-|^−/.test(valor));
         hero.querySelector('.result-hero-label').textContent = etiqueta;
         hero.querySelector('.result-hero-value').textContent = valor;
         hero.querySelector('.result-hero-detail').textContent = detalle;
@@ -424,6 +428,7 @@
         barraResumen.dataset.formId = form.id;
         barraResumen.querySelector('.resumen-movil-label').textContent = resumen.etiqueta;
         barraResumen.querySelector('.resumen-movil-valor').textContent = resumen.valor;
+        barraResumen.classList.toggle('resumen-movil--up', resumen.tono === 'up' && !/^-|^−/.test(resumen.valor));
         barraResumen.setAttribute('aria-label', `${resumen.etiqueta} ${resumen.valor}. Ver detalle del resultado`);
     }
 
@@ -751,17 +756,22 @@
         }
     }
 
+    // Color de una serie de gráfico (--serie-1 … --serie-8), según el tema actual
+    window.colorSerie = n => getComputedStyle(document.documentElement).getPropertyValue(`--serie-${n}`).trim() || '#257de0';
+    window.colorTema = nombre => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+
     // Chart.js no lee CSS: le pasamos los colores del tema y redibujamos los gráficos
     function actualizarColoresGraficos() {
         if (typeof Chart === 'undefined') return;
         const css = getComputedStyle(document.documentElement);
         Chart.defaults.color = css.getPropertyValue('--text-body').trim();
         Chart.defaults.borderColor = css.getPropertyValue('--border-light').trim();
-        /* global chartIPCInstance, chartRiesgoPaisInstance, chartDolarIPCInstance, chartCaucionesInstance, renderGraficoIPC, renderGraficoRiesgoPais, renderGraficoDolarIPC, renderGraficoCauciones */
+        /* global chartIPCInstance, chartRiesgoPaisInstance, chartDolarIPCInstance, chartCaucionesInstance, chartCaucionesRealInstance, renderGraficoIPC, renderGraficoRiesgoPais, renderGraficoDolarIPC, chRenderGrafico, chRenderReal */
         if (typeof chartIPCInstance !== 'undefined' && chartIPCInstance) renderGraficoIPC();
         if (typeof chartRiesgoPaisInstance !== 'undefined' && chartRiesgoPaisInstance) renderGraficoRiesgoPais();
         if (typeof chartDolarIPCInstance !== 'undefined' && chartDolarIPCInstance) renderGraficoDolarIPC();
-        if (typeof chartCaucionesInstance !== 'undefined' && chartCaucionesInstance) renderGraficoCauciones();
+        if (typeof chartCaucionesInstance !== 'undefined' && chartCaucionesInstance && typeof chRenderGrafico === 'function') chRenderGrafico();
+        if (typeof chartCaucionesRealInstance !== 'undefined' && chartCaucionesRealInstance && typeof chRenderReal === 'function') chRenderReal();
     }
 
     function aplicarTema(tema) {
@@ -775,7 +785,7 @@
         });
         const oscuro = getComputedStyle(raiz).colorScheme === 'dark';
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = oscuro ? '#0e1016' : '#667eea';
+        if (meta) meta.content = oscuro ? '#0f141c' : '#141a26';
         actualizarColoresGraficos();
     }
 

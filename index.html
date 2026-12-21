@@ -6,7 +6,9 @@
     <title>FinanceAR · Calculadoras financieras</title>
     <meta name="description" content="Calculadoras de plazo fijo, cauciones, acciones y dólar, con inflación y riesgo país en vivo.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23667eea'/%3E%3Cpath d='M8 22.5h16' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9.5 18.5l4.5-4.5 3.5 3 5.5-6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='23' cy='10.5' r='1.8' fill='white'/%3E%3C/svg%3E">
-    <meta name="theme-color" content="#667eea">
+    <meta name="theme-color" content="#141a26">
+    <link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/ibm-plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
     <script>
         // Aplicar el tema elegido antes de pintar, para evitar un parpadeo claro/oscuro
         try {
@@ -53,23 +55,23 @@
             <nav class="tabs" aria-label="Calculadoras">
                 <div class="tab-group">
                     <span class="tab-group-label">Invertir</span>
-                    <button class="tab-btn active" onclick="switchTab('plazo-fijo')" aria-controls="plazo-fijo"><span class="tab-icon" aria-hidden="true">💰</span> <span class="tab-label">Plazo Fijo</span><span class="tab-short">Plazo fijo</span></button>
-                    <button class="tab-btn" onclick="switchTab('cauciones')" aria-controls="cauciones"><span class="tab-icon" aria-hidden="true">📊</span> <span class="tab-label">Cauciones Bursátiles</span><span class="tab-short">Caución</span></button>
-                    <button class="tab-btn" onclick="switchTab('acciones')" aria-controls="acciones"><span class="tab-icon" aria-hidden="true">📈</span> <span class="tab-label">Compra de Acciones</span><span class="tab-short">Acciones</span></button>
-                    <button class="tab-btn" onclick="switchTab('tna')" aria-controls="tna"><span class="tab-icon" aria-hidden="true">🎯</span> <span class="tab-label">Tasa Nominal</span><span class="tab-short">TNA</span></button>
-                    <button class="tab-btn" onclick="switchTab('comparador')" aria-controls="comparador"><span class="tab-icon" aria-hidden="true">🆚</span> <span class="tab-label">Comparador</span><span class="tab-short">Comparar</span></button>
+                    <button class="tab-btn active" onclick="switchTab('plazo-fijo')" aria-controls="plazo-fijo"><span class="tab-label">Plazo Fijo</span><span class="tab-short">Plazo fijo</span></button>
+                    <button class="tab-btn" onclick="switchTab('cauciones')" aria-controls="cauciones"><span class="tab-label">Cauciones Bursátiles</span><span class="tab-short">Caución</span></button>
+                    <button class="tab-btn" onclick="switchTab('acciones')" aria-controls="acciones"><span class="tab-label">Compra de Acciones</span><span class="tab-short">Acciones</span></button>
+                    <button class="tab-btn" onclick="switchTab('tna')" aria-controls="tna"><span class="tab-label">Tasa Nominal</span><span class="tab-short">TNA</span></button>
+                    <button class="tab-btn" onclick="switchTab('comparador')" aria-controls="comparador"><span class="tab-label">Comparador</span><span class="tab-short">Comparar</span></button>
                 </div>
                 <div class="tab-group">
                     <span class="tab-group-label">Dólar</span>
-                    <button class="tab-btn" onclick="switchTab('dolares')" aria-controls="dolares"><span class="tab-icon" aria-hidden="true">💵</span> <span class="tab-label">Compra/Venta USD</span><span class="tab-short">Dólar</span></button>
-                    <button class="tab-btn" onclick="switchTab('dolar-vs-ipc')" aria-controls="dolar-vs-ipc"><span class="tab-icon" aria-hidden="true">⚖️</span> <span class="tab-label">Dólar vs Inflación</span><span class="tab-short">USD vs IPC</span></button>
+                    <button class="tab-btn" onclick="switchTab('dolares')" aria-controls="dolares"><span class="tab-label">Compra/Venta USD</span><span class="tab-short">Dólar</span></button>
+                    <button class="tab-btn" onclick="switchTab('dolar-vs-ipc')" aria-controls="dolar-vs-ipc"><span class="tab-label">Dólar vs Inflación</span><span class="tab-short">USD vs IPC</span></button>
                 </div>
                 <div class="tab-group">
                     <span class="tab-group-label">Indicadores</span>
-                    <button class="tab-btn" onclick="switchTab('ipc')" aria-controls="ipc"><span class="tab-icon" aria-hidden="true">🛒</span> <span class="tab-label">Inflación (IPC)</span><span class="tab-short">IPC</span></button>
-                    <button class="tab-btn" onclick="switchTab('calc-inflacion')" aria-controls="calc-inflacion"><span class="tab-icon" aria-hidden="true">🧮</span> <span class="tab-label">Calc. Inflación entre Fechas</span><span class="tab-short">Inflación</span></button>
-                    <button class="tab-btn" onclick="switchTab('riesgopais')" aria-controls="riesgopais"><span class="tab-icon" aria-hidden="true">🌎</span> <span class="tab-label">Riesgo País</span><span class="tab-short">Riesgo país</span></button>
-                    <button class="tab-btn" onclick="switchTab('cauciones-historico')" aria-controls="cauciones-historico"><span class="tab-icon" aria-hidden="true">📉</span> <span class="tab-label">Cauciones (Histórico)</span><span class="tab-short">Tasas caución</span></button>
+                    <button class="tab-btn" onclick="switchTab('ipc')" aria-controls="ipc"><span class="tab-label">Inflación (IPC)</span><span class="tab-short">IPC</span></button>
+                    <button class="tab-btn" onclick="switchTab('calc-inflacion')" aria-controls="calc-inflacion"><span class="tab-label">Calc. Inflación entre Fechas</span><span class="tab-short">Inflación</span></button>
+                    <button class="tab-btn" onclick="switchTab('riesgopais')" aria-controls="riesgopais"><span class="tab-label">Riesgo País</span><span class="tab-short">Riesgo país</span></button>
+                    <button class="tab-btn" onclick="switchTab('cauciones-historico')" aria-controls="cauciones-historico"><span class="tab-label">Cauciones (Histórico)</span><span class="tab-short">Tasas caución</span></button>
                 </div>
                 <button type="button" class="theme-toggle" data-theme-toggle>Tema: Auto</button>
             </nav>
@@ -451,7 +453,7 @@
                         <input type="text" inputmode="decimal" autocomplete="off" id="tasaCaucion" name="tasaCaucion" data-min="0.01" required placeholder="Ej: 45,2" data-fmt="pct" data-suffix="%">
                         <div class="cotizacion-meta" id="tasaCaucionMeta">Consultando última tasa de caución...</div>
                         <div class="cotizacion-meta aviso-dato-viejo" id="tasaCaucionAviso" role="status" hidden></div>
-                        <a class="cotizacion-meta ch-link-historico" href="#cauciones-historico">📉 Ver histórico de tasas por plazo</a>
+                        <a class="cotizacion-meta ch-link-historico" href="#cauciones-historico">Ver histórico de tasas por plazo →</a>
                     </div>
                 </div>
 
@@ -730,7 +732,7 @@
 
                 <div id="filasComparador"></div>
 
-                <button type="button" class="btn-agregar-fila" onclick="agregarFilaComparador()">➕ Agregar opción a comparar</button>
+                <button type="button" class="btn-agregar-fila" onclick="agregarFilaComparador()">+ Agregar opción a comparar</button>
             </form>
 
             <div id="resultsComparador" class="results">
@@ -1192,7 +1194,7 @@
                 box.classList.add('cotizacion-error');
                 compraDisplay.textContent = '—';
                 ventaDisplay.textContent = '—';
-                meta.textContent = '⚠️ No se pudo obtener la cotización en vivo. Reintentá con el botón de abajo.';
+                meta.textContent = 'No se pudo obtener la cotización en vivo. Reintentá con el botón de abajo.';
                 if (btnCalcular) btnCalcular.disabled = true;
                 if (window.pfUx) window.pfUx.recalcular('dolaresForm');
             } finally {
@@ -1347,14 +1349,14 @@
 
                 meta.textContent = inflacionMap
                     ? 'Estimado según fórmula oficial del BCRA (Fase 2: ±IPC con rezago T-2). Puede diferir levemente del valor que publica el BCRA.'
-                    : '⚠️ No se pudo obtener el IPC más reciente; el cálculo puede estar desactualizado.';
+                    : 'No se pudo obtener el IPC más reciente; el cálculo puede estar desactualizado.';
             } catch (error) {
                 console.error('Error al calcular banda cambiaria:', error);
                 box.classList.add('cotizacion-error');
                 pisoDisplay.textContent = '—';
                 techoDisplay.textContent = '—';
                 posicionDisplay.textContent = '—';
-                meta.textContent = '⚠️ No se pudo calcular la banda cambiaria. Reintentá con el botón de abajo.';
+                meta.textContent = 'No se pudo calcular la banda cambiaria. Reintentá con el botón de abajo.';
             } finally {
                 if (btnRefresh) btnRefresh.disabled = false;
             }
@@ -1530,7 +1532,7 @@
             if (tasasBancosPlazoFijo.length === 0) {
                 bancoDisplay.textContent = '—';
                 valorDisplay.textContent = '—';
-                meta.textContent = '⚠️ No se pudieron cargar las tasas de los bancos.';
+                meta.textContent = 'No se pudieron cargar las tasas de los bancos.';
                 if (box) box.classList.add('cotizacion-error');
                 return;
             }
@@ -1553,7 +1555,7 @@
             if (tasasBancosPlazoFijo.length === 0) {
                 bancoDisplay.textContent = '—';
                 valorDisplay.textContent = '—';
-                meta.textContent = '⚠️ No se pudieron cargar las tasas de los bancos.';
+                meta.textContent = 'No se pudieron cargar las tasas de los bancos.';
                 if (box) box.classList.add('cotizacion-error');
                 return;
             }
@@ -1805,7 +1807,7 @@
             const n = diasHabilesDesde(fechaIso);
             if (n === null || n <= CAUCION_DIAS_HABILES_MAX) return '';
             const [anio, mes, dia] = fechaIso.slice(0, 10).split('-');
-            return `⚠️ Último dato del ${dia}/${mes}/${anio} (hace ${n} días hábiles): la fuente no publicó cierres recientes para este plazo.`;
+            return `Último dato del ${dia}/${mes}/${anio} (hace ${n} días hábiles): la fuente no publicó cierres recientes para este plazo.`;
         }
 
         function mostrarAvisoCaucion(id, fechaIso) {
@@ -1929,7 +1931,7 @@
 
             if (aviso) {
                 aviso.textContent = (mostrarVariacion && filas.length > 60)
-                    ? `⚠️ Mostrando ${filas.length} puntos: con tantos datos las etiquetas de variación pueden superponerse. Achicá el rango (Desde/Hasta) para verlas más claras.`
+                    ? `Mostrando ${filas.length} puntos: con tantos datos las etiquetas de variación pueden superponerse. Achicá el rango (Desde/Hasta) para verlas más claras.`
                     : '';
             }
 
@@ -1970,7 +1972,7 @@
                     const signo = regresion.pendiente >= 0 ? '+' : '';
                     tendenciaInfo.textContent = `Tendencia: ${signo}${regresion.pendiente.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pb/día hábil en este rango (${filas.length} datos, regresión lineal por mínimos cuadrados)`;
                 } else if (mostrarTendencia) {
-                    tendenciaInfo.textContent = '⚠️ No hay suficientes datos en el rango para calcular una tendencia.';
+                    tendenciaInfo.textContent = 'No hay suficientes datos en el rango para calcular una tendencia.';
                 } else {
                     tendenciaInfo.textContent = '';
                 }
@@ -2070,7 +2072,7 @@
                 fechaDisplay.textContent = '—';
                 valorDisplay.textContent = '—';
                 variacionDisplay.textContent = '—';
-                meta.textContent = '⚠️ No se pudo obtener el historial. Reintentá con el botón de abajo.';
+                meta.textContent = 'No se pudo obtener el historial. Reintentá con el botón de abajo.';
             } finally {
                 if (btnRefresh) btnRefresh.disabled = false;
             }
@@ -2240,7 +2242,7 @@
 
             if (desde >= hasta) {
                 acumuladaDisplay.textContent = '—';
-                meta.textContent = '⚠️ El mes "Desde" debe ser anterior al mes "Hasta".';
+                meta.textContent = 'El mes "Desde" debe ser anterior al mes "Hasta".';
                 if (montoRow) montoRow.style.display = 'none';
                 return;
             }
@@ -2248,7 +2250,7 @@
             const variacion = calcularInflacionEntreFechas(desde, hasta);
             if (!Number.isFinite(variacion)) {
                 acumuladaDisplay.textContent = '—';
-                meta.textContent = '⚠️ No se pudo calcular con los meses seleccionados.';
+                meta.textContent = 'No se pudo calcular con los meses seleccionados.';
                 if (montoRow) montoRow.style.display = 'none';
                 return;
             }
@@ -2286,8 +2288,8 @@
                     type: 'bar',
                     label: 'Variación mensual (%)',
                     data: filas.map(p => p.variacionMensual),
-                    backgroundColor: 'rgba(102, 126, 234, 0.55)',
-                    borderColor: 'rgba(102, 126, 234, 1)',
+                    backgroundColor: colorSerie(1),
+                    borderColor: colorSerie(1),
                     borderWidth: 1,
                     yAxisID: 'yMensual',
                     order: 2
@@ -2299,8 +2301,8 @@
                     type: 'line',
                     label: 'Variación interanual (%)',
                     data: filas.map(p => p.variacionInteranual),
-                    borderColor: 'rgba(231, 76, 60, 1)',
-                    backgroundColor: 'rgba(231, 76, 60, 0.15)',
+                    borderColor: colorSerie(2),
+                    backgroundColor: 'transparent',
                     borderWidth: 2,
                     tension: 0.25,
                     pointRadius: 2,
@@ -2441,7 +2443,7 @@
                 mensualDisplay.textContent = '—';
                 interanualDisplay.textContent = '—';
                 if (acumulada6mDisplay) acumulada6mDisplay.textContent = '—';
-                meta.textContent = '⚠️ No se pudo obtener la serie del IPC. Reintentá con el botón de abajo.';
+                meta.textContent = 'No se pudo obtener la serie del IPC. Reintentá con el botón de abajo.';
                 if (inflacionCardValor) inflacionCardValor.textContent = '—';
                 if (inflacionCardFecha) inflacionCardFecha.textContent = 'No disponible';
                 if (inflacionCard) inflacionCard.classList.add('stat-error');
@@ -3269,7 +3271,7 @@
             } catch (e) {
                 console.error('No se pudo cargar la tasa de caución:', e);
                 tasasCaucion = null;
-                meta.textContent = '⚠️ No se pudo obtener la última tasa de caución. Cargala a mano.';
+                meta.textContent = 'No se pudo obtener la última tasa de caución. Cargala a mano.';
             }
         }
 

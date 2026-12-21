@@ -80,10 +80,10 @@
     // ------------------------------------------
 
     const TEMAS = {
-        claro: { fondo: '#f5f6fb', panel: '#ffffff', titulo: '#33404d', cuerpo: '#5a6270', tenue: '#8a90a2', chip: '#f0f2fa' },
-        oscuro: { fondo: '#14161f', panel: '#1d202c', titulo: '#eef0f7', cuerpo: '#c3c8d6', tenue: '#8b91a5', chip: '#262a39' }
+        claro: { fondo: '#eceef2', panel: '#ffffff', titulo: '#141a26', cuerpo: '#3a4354', tenue: '#6a7385', chip: '#f1f3f6' },
+        oscuro: { fondo: '#0b0e14', panel: '#141922', titulo: '#eef1f6', cuerpo: '#c2c8d4', tenue: '#949cad', chip: '#1f2631' }
     };
-    const FUENTE = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+    const FUENTE = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
     function redondeado(ctx, x, y, w, h, r) {
         ctx.beginPath();
@@ -134,17 +134,14 @@
         canvas.height = H;
         const ctx = canvas.getContext('2d');
         const t = TEMAS[spec.tema] || TEMAS.claro;
-        const acento = (spec.acento && spec.acento[spec.tema]) || '#667eea';
+        const acento = (spec.acento && spec.acento[spec.tema]) || '#1f6fb5';
         const conGrafico = !!spec.grafico;
 
         ctx.fillStyle = t.fondo;
         ctx.fillRect(0, 0, W, H);
 
-        // Banda superior con el degradé de la marca
-        const degrade = ctx.createLinearGradient(0, 0, W, 180);
-        degrade.addColorStop(0, '#667eea');
-        degrade.addColorStop(1, '#764ba2');
-        ctx.fillStyle = degrade;
+        // Banda superior en el color tinta de la marca
+        ctx.fillStyle = '#141a26';
         ctx.fillRect(0, 0, W, 180);
         dibujarLogo(ctx, M, 58, 64);
         ctx.fillStyle = '#fff';
@@ -154,7 +151,7 @@
 
         ctx.font = `600 28px ${FUENTE}`;
         const anchoChip = ctx.measureText(spec.seccion).width + 48;
-        ctx.fillStyle = 'rgba(255,255,255,.2)';
+        ctx.fillStyle = 'rgba(255,255,255,.12)';
         redondeado(ctx, W - M - anchoChip, 66, anchoChip, 52, 26);
         ctx.fill();
         ctx.fillStyle = '#fff';
@@ -165,7 +162,7 @@
         // Panel
         const py = 150, ph = H - py - 120;
         ctx.save();
-        ctx.shadowColor = 'rgba(20,24,60,.12)';
+        ctx.shadowColor = 'rgba(20,26,38,.12)';
         ctx.shadowBlur = 40;
         ctx.shadowOffsetY = 12;
         ctx.fillStyle = t.panel;
@@ -319,7 +316,7 @@
 
             return {
                 archivo: 'plazo-fijo',
-                tarjeta: { ...tarjeta, seccion: 'Plazo Fijo', acento: { claro: '#5a67d8', oscuro: '#8c9cf5' }, fuente },
+                tarjeta: { ...tarjeta, seccion: 'Plazo Fijo', acento: { claro: '#137a4f', oscuro: '#4cc38a' }, fuente },
                 texto: sinMontos
                     ? `Plazo fijo a ${fmtDias(dias)} con TNA ${fmtPct(tna)} (${capitalizacion.toLowerCase()}): rinde ${fmtPctSigno(rend)}.`
                     : `Plazo fijo de ${fmtPesos(capital, 0)} a ${fmtDias(dias)} con TNA ${fmtPct(tna)}: ganás ${texto('intereses')} (${fmtPctSigno(rend)}). Monto final: ${texto('capitalFinal')}.`
@@ -582,7 +579,7 @@
                 archivo: 'dolar-vs-inflacion',
                 tarjeta: {
                     seccion: 'Dólar vs Inflación',
-                    acento: { claro: '#5a67d8', oscuro: '#8c9cf5' },
+                    acento: { claro: '#1f6fb5', oscuro: '#5aa9ea' },
                     fuente: 'Fuentes: ArgentinaDatos e INDEC',
                     principal: conReal
                         ? { etiqueta: `${nombreCasa(principal)} vs inflación · ${periodo}`, valor: `${fmtPctSigno(dP.real, 1)} real`, sub: `Dólar ${fmtPctSigno(dP.variacion, 1)} vs IPC ${fmtPctSigno(acum.ipc, 1)}${acum.ipcCompleto ? '' : ` (IPC hasta ${mesCorto(acum.hastaIPC)})`}` }
@@ -791,6 +788,10 @@
     async function compartirImagen(formId, sinMontos) {
         const d = armar(formId, sinMontos);
         if (typeof d.tarjeta.grafico === 'function') d.tarjeta.grafico = await d.tarjeta.grafico();
+        // La tarjeta usa la fuente del sitio: esperar a que esté cargada antes de dibujar
+        if (document.fonts && document.fonts.load) {
+            try { await Promise.all(['400', '600', '700'].map(p => document.fonts.load(`${p} 32px 'IBM Plex Sans'`))); } catch { /* se dibuja con la de respaldo */ }
+        }
         const canvas = dibujarTarjeta(d.tarjeta);
         const blob = await aBlob(canvas);
         const nombre = `financear-${d.archivo}-${new Date().toISOString().slice(0, 10)}.png`;
@@ -912,9 +913,9 @@
         menu.setAttribute('role', 'menu');
         menu.hidden = true;
         menu.innerHTML = `
-            <button type="button" role="menuitem" data-accion="imagen"><span aria-hidden="true">🖼️</span> Imagen<small>Tarjeta para redes y chats</small></button>
-            <button type="button" role="menuitem" data-accion="link"><span aria-hidden="true">🔗</span> Link<small>Abre este mismo cálculo</small></button>
-            <button type="button" role="menuitem" data-accion="texto"><span aria-hidden="true">📝</span> Texto<small>Resumen corto con el link</small></button>
+            <button type="button" role="menuitem" data-accion="imagen">Imagen<small>Tarjeta para redes y chats</small></button>
+            <button type="button" role="menuitem" data-accion="link">Link<small>Abre este mismo cálculo</small></button>
+            <button type="button" role="menuitem" data-accion="texto">Texto<small>Resumen corto con el link</small></button>
             <label class="compartir-ocultar" role="menuitemcheckbox" aria-checked="false" tabindex="-1">
                 <input type="checkbox" tabindex="-1"> Ocultar montos
             </label>`;

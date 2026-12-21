@@ -9,16 +9,18 @@
 //   > 0  → el dólar subió más que los precios (el peso se depreció en términos reales)
 //   < 0  → el dólar subió menos que los precios (atraso / apreciación real del peso)
 
-/* global serieIPC, obtenerIPCNivelGeneral, calcularVariacionesIPC, formatearMesIPC, formatearPorcentajeIPC, Chart, parametroCompartido */
+/* global colorSerie, serieIPC, obtenerIPCNivelGeneral, calcularVariacionesIPC, formatearMesIPC, formatearPorcentajeIPC, Chart, parametroCompartido */
 
+// Cada casa tiene siempre su color (--serie-N del tema, orden validado para daltonismo)
 const DVSI_CASAS = {
-    mayorista:       { nombre: 'Mayorista',  color: '#667eea' },
-    oficial:         { nombre: 'Oficial',    color: '#4facfe' },
-    bolsa:           { nombre: 'MEP',        color: '#f7931e' },
-    contadoconliqui: { nombre: 'CCL',        color: '#a35bff' },
-    blue:            { nombre: 'Blue',       color: '#e74c3c' },
-    cripto:          { nombre: 'Cripto',     color: '#c9a227' }
+    mayorista:       { nombre: 'Mayorista',  serie: 5 },
+    oficial:         { nombre: 'Oficial',    serie: 1 },
+    bolsa:           { nombre: 'MEP',        serie: 3 },
+    contadoconliqui: { nombre: 'CCL',        serie: 4 },
+    blue:            { nombre: 'Blue',       serie: 2 },
+    cripto:          { nombre: 'Cripto',     serie: 6 }
 };
+const dvsiColor = casa => (typeof colorSerie === 'function' ? colorSerie(DVSI_CASAS[casa].serie) : '#257de0');
 const DVSI_STORAGE_KEY = 'pfcalc.dolarVsIpc';
 
 const dvsiMensualPorCasa = {};   // casa -> Map(mes -> { cierre, promedio, ultimaFecha })
@@ -276,7 +278,7 @@ function dvsiRenderResumen(rango, casas, acum) {
 
     const precio = document.getElementById('dvsiPrecio').value === 'promedio' ? 'promedio mensual' : 'cierre de mes';
     let texto = `${periodo} (incluye la variación de ${formatearMesIPC(rango.desde)}) · Dólar: ${precio}, cotización de venta`;
-    if (!acum.ipcCompleto) texto += ` · ⚠️ El IPC de ${formatearMesIPC(dvsiSumarMeses(acum.hastaIPC, 1))} en adelante todavía no fue publicado; la variación real se calcula hasta ${formatearMesIPC(acum.hastaIPC)}`;
+    if (!acum.ipcCompleto) texto += ` · El IPC de ${formatearMesIPC(dvsiSumarMeses(acum.hastaIPC, 1))} en adelante todavía no fue publicado; la variación real se calcula hasta ${formatearMesIPC(acum.hastaIPC)}`;
     texto += ' · Fuentes: ArgentinaDatos (dólares), INDEC (IPC)';
     meta.textContent = texto;
 }
@@ -336,8 +338,8 @@ function dvsiRenderGrafico(rango, casas, filas) {
                     const v = dvsiValorDolar(casa, m);
                     return Number.isFinite(v) && Number.isFinite(base) ? (v / base) * 100 : null;
                 }),
-                borderColor: DVSI_CASAS[casa].color,
-                backgroundColor: dvsiAlpha(DVSI_CASAS[casa].color, 0.12),
+                borderColor: dvsiColor(casa),
+                backgroundColor: dvsiAlpha(dvsiColor(casa), 0.12),
                 borderWidth: 2,
                 tension: 0.2,
                 pointRadius: 2
@@ -351,8 +353,8 @@ function dvsiRenderGrafico(rango, casas, filas) {
                 type: 'bar',
                 label: `Dólar ${DVSI_CASAS[casa].nombre} (real)`,
                 data: filas.map(f => f.dolares[casa].real),
-                backgroundColor: dvsiAlpha(DVSI_CASAS[casa].color, 0.65),
-                borderColor: DVSI_CASAS[casa].color,
+                backgroundColor: dvsiAlpha(dvsiColor(casa), 0.65),
+                borderColor: dvsiColor(casa),
                 borderWidth: 1
             });
         });
@@ -372,8 +374,8 @@ function dvsiRenderGrafico(rango, casas, filas) {
                 type: 'bar',
                 label: `Dólar ${DVSI_CASAS[casa].nombre}`,
                 data: filas.map(f => f.dolares[casa].variacion),
-                backgroundColor: dvsiAlpha(DVSI_CASAS[casa].color, 0.65),
-                borderColor: DVSI_CASAS[casa].color,
+                backgroundColor: dvsiAlpha(dvsiColor(casa), 0.65),
+                borderColor: dvsiColor(casa),
                 borderWidth: 1
             });
         });
@@ -421,7 +423,7 @@ function dvsiActualizar() {
     const aviso = document.getElementById('dvsiAviso');
     const rango = dvsiRango();
     if (!rango) {
-        aviso.textContent = '⚠️ El mes "Desde" tiene que ser anterior o igual al mes "Hasta".';
+        aviso.textContent = 'El mes "Desde" tiene que ser anterior o igual al mes "Hasta".';
         return;
     }
     const casas = dvsiCasasSeleccionadas().filter(c => dvsiMensualPorCasa[c]);
@@ -429,7 +431,7 @@ function dvsiActualizar() {
     // Avisar si alguna casa no tiene datos al inicio del rango (p. ej. cripto o CCL antes de que existieran en la fuente)
     const sinHistoria = casas.filter(c => !Number.isFinite(dvsiValorDolar(c, rango.base)));
     aviso.textContent = sinHistoria.length
-        ? `ℹ️ Sin cotización de ${sinHistoria.map(c => DVSI_CASAS[c].nombre).join(', ')} para ${formatearMesIPC(rango.base)}: el acumulado de esa serie no se puede calcular desde ese mes. Probá un rango más reciente.`
+        ? `Sin cotización de ${sinHistoria.map(c => DVSI_CASAS[c].nombre).join(', ')} para ${formatearMesIPC(rango.base)}: el acumulado de esa serie no se puede calcular desde ese mes. Probá un rango más reciente.`
         : '';
 
     const filas = dvsiCalcularFilas(rango, casas);
@@ -454,7 +456,7 @@ async function dvsiCambioCasas() {
                 const cb = document.querySelector(`#dvsiCasas input[value="${c}"]`);
                 if (cb) cb.checked = false;
             });
-            avisoFallo = `⚠️ No se pudo obtener el histórico de ${fallidas.map(c => DVSI_CASAS[c].nombre).join(', ')}. Reintentá más tarde.`;
+            avisoFallo = `No se pudo obtener el histórico de ${fallidas.map(c => DVSI_CASAS[c].nombre).join(', ')}. Reintentá más tarde.`;
             dvsiGuardarPrefs();
         }
     }
@@ -529,14 +531,14 @@ async function initDolarVsIPC(forzar = false) {
         dvsiActualizar();
         if (fallidas.length) {
             document.getElementById('dvsiAviso').textContent =
-                `⚠️ No se pudo obtener el histórico de ${fallidas.map(c => DVSI_CASAS[c].nombre).join(', ')}.`;
+                `No se pudo obtener el histórico de ${fallidas.map(c => DVSI_CASAS[c].nombre).join(', ')}.`;
         }
     } catch (error) {
         console.error('Error al cargar Dólar vs Inflación:', error);
         dvsiInicializado = false; // permite reintentar al volver a la pestaña
         box.classList.add('cotizacion-error');
         document.getElementById('dvsiResumenItems').innerHTML = '';
-        meta.textContent = '⚠️ No se pudieron obtener los datos. Reintentá con el botón de abajo.';
+        meta.textContent = 'No se pudieron obtener los datos. Reintentá con el botón de abajo.';
     } finally {
         if (btn) btn.disabled = false;
     }
