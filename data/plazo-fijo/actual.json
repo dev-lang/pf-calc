@@ -1,7 +1,7 @@
 {
   "descripcion": "Tasas de plazo fijo a 30 días vigentes por banco, de mayor a menor",
   "fuente": "ArgentinaDatos (BCRA) - https://api.argentinadatos.com/v1/finanzas/tasas/plazoFijo",
-  "vigentesDesde": "2026-12-18",
+  "vigentesDesde": "2026-12-21",
   "inicioRegistro": "2026-11-06",
   "bancos": [
     {"entidad":"BANCO DE COMERCIO S.A.","tna":24.15,"tnaClientes":24.15,"tnaNoClientes":24.15,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00432.png","enlace":"https://bancodecomercio.com.ar/plazo-fijo-web","desde":"2026-12-17","anterior":{"tna":24,"desde":"2026-12-16"}},
@@ -19,10 +19,10 @@
     {"entidad":"BANCO DE LA PROVINCIA DE CORDOBA S.A.","tna":21.5,"tnaClientes":21.5,"tnaNoClientes":21.5,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00020.png","enlace":"https://www.bancor.com.ar/737_plazofijovirtual","desde":"2026-11-26","anterior":{"tna":20.75,"desde":"2026-11-06"}},
     {"entidad":"BANCO DEL CHUBUT S.A.","tna":21.5,"tnaClientes":21.5,"tnaNoClientes":21.5,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00083.png","enlace":"https://www.bancochubut.com.ar/webinstitucional/personas/inversiones/inversionesbch/plazo_fijo_noclientes","desde":"2026-12-18","anterior":{"tna":20.5,"desde":"2026-11-06"}},
     {"entidad":"BANCO DE LA PROVINCIA DE BUENOS AIRES","tna":21,"tnaClientes":21,"tnaNoClientes":21,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00014.png","enlace":"https://www.bancoprovincia.com.ar/inverti","desde":"2026-11-06","anterior":null},
+    {"entidad":"BANCO MACRO S.A.","tna":21,"tnaClientes":21,"tnaNoClientes":0,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00285.png","enlace":"https://www.macro.com.ar/personas/inversiones/plazo-fijo","desde":"2026-12-21","anterior":{"tna":20.25,"desde":"2026-12-18"}},
     {"entidad":"BANCO MASVENTAS S.A.","tna":21,"tnaClientes":21,"tnaNoClientes":19,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00341.png","enlace":"https://www.bancomasventas.com.ar/personas/inversiones/plazo-fijo-web","desde":"2026-11-06","anterior":null},
     {"entidad":"BANCO PROVINCIA DE TIERRA DEL FUEGO","tna":21,"tnaClientes":21,"tnaNoClientes":21,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00268.png","enlace":"https://www.bancoprovincia.com.ar/inverti","desde":"2026-12-11","anterior":{"tna":19,"desde":"2026-11-06"}},
     {"entidad":"BANCO DE LA NACION ARGENTINA","tna":20.25,"tnaClientes":20.25,"tnaNoClientes":0,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00011.png","desde":"2026-12-16","anterior":{"tna":19.25,"desde":"2026-11-06"}},
-    {"entidad":"BANCO MACRO S.A.","tna":20.25,"tnaClientes":20.25,"tnaNoClientes":0,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00285.png","desde":"2026-12-18","anterior":{"tna":21,"desde":"2026-12-17"}},
     {"entidad":"BANCO COMAFI SOCIEDAD ANONIMA","tna":20,"tnaClientes":20,"tnaNoClientes":20,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00299.png","enlace":"https://plazofijodigital.comafi.com.ar/#/simulator/form","desde":"2026-12-16","anterior":{"tna":19,"desde":"2026-11-06"}},
     {"entidad":"BANCO CREDICOOP COOPERATIVO LIMITADO","tna":20,"tnaClientes":20,"tnaNoClientes":20,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00191.png","enlace":"https://www.bancocredicoop.coop/personas/solicitud-de-plazo-fijo","desde":"2026-12-08","anterior":{"tna":18.5,"desde":"2026-11-06"}},
     {"entidad":"BANCO DINO S.A.","tna":20,"tnaClientes":20,"tnaNoClientes":22,"logo":"http://www.bcra.gob.ar/archivos/Imagenes/logosbancos/00448.png","enlace":"https://bancodino.com/personas/plazo-fijo/","desde":"2026-12-17","anterior":{"tna":22,"desde":"2026-12-15"}},
