@@ -7,11 +7,11 @@
 //
 // Partes de la pestaña:
 //   1. Resumen del plazo elegido (último cierre, variación, promedio 30 días, mín./máx. del período)
-//   2. Gráfico: diaria (con media móvil de 5 días y franja mín.–máx.), promedio mensual o curva por plazo
+//   2. Gráfico: diaria (con media de los últimos 5 cierres y franja mín.–máx.), promedio mensual o curva por plazo
 //   3. Caución vs inflación: tasa del mes (TNA promedio capitalizada a diario) contra el IPC, y tasa real
 //   4. Tabla mensual por plazo (promedio, mín.–máx. y días con dato)
 
-/* global Chart, colorSerie, colorTema, parametroCompartido, leerDatosLocales, mostrarAvisoCaucion */
+/* global Chart, colorSerie, colorTema, exportarGraficoPNG, parametroCompartido, leerDatosLocales, mostrarAvisoCaucion, textoReintento */
 
 const CH_PLAZOS = [1, 2, 3, 4, 5, 7, 14, 30];
 // Cada plazo tiene siempre su color (--serie-N del tema); los que se ven por defecto (1 y 7 días) van primero
@@ -31,14 +31,14 @@ let chartCaucionesRealInstance = null;
 // Formato
 // ------------------------------------------
 
-const chNum = (v, d = 2) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const chNum = (v, d = 2) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-/, '\u2212');
 const chPct = (v, d = 2) => (Number.isFinite(v) ? `${chNum(v, d)}%` : '—');
 const chPctS = (v, d = 2) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${chPct(v, d)}` : '—');
 const chFecha = f => String(f).slice(0, 10).split('-').reverse().join('/');
 const chMes = m => `${['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
 const chDias = d => `${d} día${d === 1 ? '' : 's'}`;
 const chMesActual = () => {
-    const h = new Date();
+    const h = hoyAR();
     return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`;
 };
 
@@ -55,7 +55,7 @@ function chRestarDias(fechaIso, n) {
 }
 
 function chColorTexto() {
-    return getComputedStyle(document.documentElement).getPropertyValue('--text-title').trim() || '#33404d';
+    return getComputedStyle(document.documentElement).getPropertyValue('--text-title').trim() || '#141a26';
 }
 
 // ------------------------------------------
@@ -93,7 +93,7 @@ async function chCargarInflacion() {
     if (local) {
         lista = local.serie;
     } else {
-        const r = await fetch('https://api.argentinadatos.com/v1/finanzas/indices/inflacion');
+        const r = await pedirConLimite('https://api.argentinadatos.com/v1/finanzas/indices/inflacion', 30000);
         if (!r.ok) throw new Error('Respuesta no OK (inflación): ' + r.status);
         lista = await r.json();
     }
@@ -194,7 +194,7 @@ function chPoblarFechas() {
 // Cálculos
 // ------------------------------------------
 
-// Media móvil de los últimos n días con dato
+// Media de los últimos n cierres con dato (en los plazos que operan poco pueden abarcar semanas)
 function chMediaMovil(serie, n = 5) {
     return serie.map((_, i) => {
         const ventana = serie.slice(Math.max(0, i - n + 1), i + 1);
@@ -302,9 +302,12 @@ function chRenderResumen() {
     } else {
         set('chVariacion', '—');
     }
-    setDoble('chPromedio30', chPct(p30.prom), `${p30.n} días con dato`);
-    set('chMinMax', periodo.length ? `${chPct(Math.min(...periodo))} / ${chPct(Math.max(...periodo))}` : '—');
-    set('chMeta', `${todo.length} días con dato desde el ${chFecha(todo[0].fecha)} · Fuente: Rava Bursátil (cierre diario)`);
+    setDoble('chPromedio30', chPct(p30.prom), `${chDias(p30.n)} con dato`);
+    // El rango va como nota: dice a qué período se refieren el mínimo y el máximo
+    const rango = chRango();
+    if (periodo.length && rango) setDoble('chMinMax', `${chPct(Math.min(...periodo))} / ${chPct(Math.max(...periodo))}`, `${chFecha(rango.desde)} – ${chFecha(rango.hasta)}`);
+    else set('chMinMax', periodo.length ? `${chPct(Math.min(...periodo))} / ${chPct(Math.max(...periodo))}` : '—');
+    set('chMeta', `${chDias(todo.length)} con dato desde el ${chFecha(todo[0].fecha)} · Fuente: Rava Bursátil (cierre diario)`);
     if (typeof mostrarAvisoCaucion === 'function') mostrarAvisoCaucion('chAvisoDatoViejo', ultimo.fecha);
 }
 
@@ -315,10 +318,17 @@ function chOpciones(tituloY) {
         interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: true } },
         scales: {
-            x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
+            // Grilla solo horizontal; fechas cortas en la vista diaria:
+            // las etiquetas que no son fechas (meses, plazos) quedan tal cual
+            x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10, callback: window.tickFechaCorta } },
             y: { title: { display: true, text: tituloY } }
         }
     };
+}
+
+// Nombre accesible del gráfico con lo que se ve
+function chNombrarGrafico(texto) {
+    chEl('chartCauciones').setAttribute('aria-label', `${texto} El promedio mensual está en la tabla de abajo.`);
 }
 
 function chRenderGrafico() {
@@ -337,11 +347,16 @@ function chRenderGrafico() {
     if (chartCaucionesInstance) chartCaucionesInstance.destroy();
     chartCaucionesInstance = null;
     aviso.textContent = '';
+    // El ícono de advertencia solo va con problemas reales; las notas informativas, sin ícono
+    aviso.classList.remove('nota-aviso');
     const ctx = canvas.getContext('2d');
 
     if (vista === 'curva') {
         const disponibles = CH_PLAZOS.filter(d => chSeries[d]);
         const ultimos = disponibles.map(d => chSeries[d][chSeries[d].length - 1]);
+        const fechaMax = ultimos.map(u => u.fecha).sort().pop();
+        // Una sola serie, un solo color: las barras de cierres anteriores al último día, atenuadas
+        const colorCurva = chColor(1);
         chartCaucionesInstance = new Chart(ctx, {
             type: 'bar',
             data: {
@@ -353,19 +368,14 @@ function chRenderGrafico() {
                         data: disponibles.map(d => chPromedio30(chSeries[d]).prom),
                         borderColor: colorTema('--text-title'),
                         backgroundColor: colorTema('--text-title'),
-                        borderWidth: 3,
-                        pointRadius: 5,
-                        tension: 0.25,
+                        pointRadius: 3, // pocos puntos (un dato por plazo): con marca
                         order: 1
                     },
                     {
                         type: 'bar',
                         label: 'Último cierre',
                         data: ultimos.map(p => p.cierre),
-                        backgroundColor: disponibles.map(d => chAlpha(chColor(d), 0.7)),
-                        borderColor: disponibles.map(d => chColor(d)),
-                        borderWidth: 1,
-                        borderRadius: 6,
+                        backgroundColor: ultimos.map(p => (p.fecha < fechaMax ? chAlpha(colorCurva, 0.35) : colorCurva)),
                         order: 2
                     }
                 ]
@@ -373,7 +383,14 @@ function chRenderGrafico() {
             options: {
                 ...chOpciones('TNA (%)'),
                 plugins: {
-                    legend: { display: true },
+                    // La muestra de la leyenda va siempre plena, aunque la primera barra esté atenuada
+                    legend: {
+                        display: true,
+                        labels: {
+                            generateLabels: ch => Chart.defaults.plugins.legend.labels.generateLabels(ch)
+                                .map(l => (l.datasetIndex === 1 ? { ...l, fillStyle: colorCurva } : l))
+                        }
+                    },
                     tooltip: {
                         callbacks: {
                             label: c => `${c.dataset.label}: ${chPct(c.parsed.y)}`,
@@ -383,13 +400,19 @@ function chRenderGrafico() {
                 }
             }
         });
-        const viejos = ultimos.filter(p => p.fecha < ultimos.map(u => u.fecha).sort().pop());
-        if (viejos.length) aviso.textContent = 'Algunos plazos operan poco: su último cierre puede ser de días anteriores (ver la fecha en el tooltip).';
+        chNombrarGrafico(`Gráfico de la curva de tasas de caución: último cierre y promedio de 30 días por plazo, de ${chDias(disponibles[0])} a ${chDias(disponibles[disponibles.length - 1])}.`);
+        // Aviso concreto: qué plazos tienen el último cierre de un día anterior
+        const viejos = disponibles.filter((d, i) => ultimos[i].fecha < fechaMax);
+        if (viejos.length) {
+            aviso.textContent = `Barras atenuadas: el último cierre es anterior al ${chFecha(fechaMax)} (`
+                + viejos.map(d => `${chDias(d)}: ${chFecha(chSeries[d][chSeries[d].length - 1].fecha).slice(0, 5)}`).join(', ') + ').';
+        }
         return;
     }
 
     if (!plazos.length) {
         aviso.textContent = 'Tildá al menos un plazo para ver el gráfico.';
+        aviso.classList.add('nota-aviso');
         return;
     }
 
@@ -404,10 +427,7 @@ function chRenderGrafico() {
                 datasets: plazos.map(d => ({
                     label: chDias(d),
                     data: meses.map(m => (mensual[d].get(m) ? mensual[d].get(m).prom : null)),
-                    backgroundColor: chAlpha(chColor(d), 0.75),
-                    borderColor: chColor(d),
-                    borderWidth: 1,
-                    borderRadius: 4
+                    backgroundColor: chColor(d)
                 }))
             },
             options: {
@@ -415,6 +435,7 @@ function chRenderGrafico() {
                 plugins: { legend: { display: true }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${chPct(c.parsed.y)}` } } }
             }
         });
+        if (meses.length) chNombrarGrafico(`Gráfico de la TNA promedio mensual de caución a ${plazos.map(chDias).join(', ')}, de ${chMes(meses[0])} a ${chMes(meses[meses.length - 1])}.`);
         if (meses.some(m => etiqueta(m).endsWith('*'))) aviso.textContent = '* Mes parcial (la serie arranca a mitad de mes o el mes sigue en curso).';
         return;
     }
@@ -444,22 +465,18 @@ function chRenderGrafico() {
         datasets.push({
             label: `${chDias(d)} (cierre)`,
             data: fechas.map(f => (porFecha.get(f) ? porFecha.get(f).cierre : null)),
+            // Con la media móvil activa, el cierre diario queda atenuado (único alfa deliberado de esta vista)
             borderColor: mediaMovil ? chAlpha(color, 0.35) : color,
             backgroundColor: color,
-            borderWidth: mediaMovil ? 1.5 : 2.5,
-            pointRadius: fechas.length > 60 ? 0 : 2,
-            tension: 0.2,
+            ...(mediaMovil ? { borderWidth: 1.5 } : {}),
             spanGaps: false
         });
         if (mediaMovil) {
             datasets.push({
-                label: `${chDias(d)} (media 5 días)`,
+                label: `${chDias(d)} (media 5 cierres)`,
                 data: fechas.map(f => (mm.has(f) ? mm.get(f) : null)),
                 borderColor: color,
                 backgroundColor: color,
-                borderWidth: 3,
-                pointRadius: 0,
-                tension: 0.3,
                 spanGaps: true
             });
         }
@@ -471,7 +488,10 @@ function chRenderGrafico() {
         callbacks: { label: c => `${c.dataset.label}: ${chPct(c.parsed.y)}` }
     };
     chartCaucionesInstance = new Chart(ctx, { type: 'line', data: { labels: fechas.map(chFecha), datasets }, options: opciones });
-    aviso.textContent = 'Los huecos son días sin operación en ese plazo (fines de semana, feriados y, en 1 día, los viernes).';
+    if (fechas.length) chNombrarGrafico(`Gráfico de la TNA diaria de caución a ${plazos.map(chDias).join(', ')}${mediaMovil ? ', con media de 5 cierres' : ''}${franja ? ' y franja de mínimo y máximo' : ''}, del ${chFecha(fechas[0])} al ${chFecha(fechas[fechas.length - 1])}.`);
+    // Nota de huecos solo si hay huecos (con un solo plazo, el eje tiene solo sus fechas)
+    const hayHuecos = datasets.some(ds => !ds.esFranja && ds.data.some(v => v === null));
+    aviso.textContent = hayHuecos ? 'Los huecos son días en que ese plazo no operó (en 1 día, por ejemplo, los viernes).' : '';
 }
 
 function chRenderReal() {
@@ -492,18 +512,22 @@ function chRenderReal() {
     const filas = chFilasReal(dias);
     const acum = chAcumuladoReal(filas);
     if (acum) {
-        const color = acum.real < 0 ? 'var(--accent-danger)' : 'var(--accent-ipc)';
+        // Ganancia o pérdida real de la persona: el único lugar con verde o rojo
+        const claseReal = acum.real < 0 ? 'valor-down' : (acum.real > 0 ? 'valor-up' : '');
         resumen.innerHTML = `
             <h3>Resultado real · ${chDias(dias)}</h3>
-            <div class="cotizacion-item"><span>Caución acumulada (${chMes(acum.desde)} – ${chMes(acum.hasta)}):</span><span class="precio-dolar">${chPctS(acum.caucion)}</span></div>
-            <div class="cotizacion-item"><span>Inflación acumulada:</span><span class="precio-dolar">${chPctS(acum.ipc)}</span></div>
-            <div class="cotizacion-item"><span>Resultado real:</span><span class="precio-dolar" style="color: ${color}">${chPctS(acum.real)}</span></div>`;
+            <div class="cotizacion-item"><span>Caución acumulada (${chMes(acum.desde)} – ${chMes(acum.hasta)})</span><span class="precio-dolar">${chPctS(acum.caucion)}</span></div>
+            <div class="cotizacion-item"><span>Inflación acumulada</span><span class="precio-dolar">${chPctS(acum.ipc)}</span></div>
+            <div class="cotizacion-item cotizacion-item--principal"><span>Resultado real</span><span class="precio-dolar ${claseReal}">${chPctS(acum.real)}</span></div>`;
     } else {
         resumen.innerHTML = `<h3>Resultado real · ${chDias(dias)}</h3><div class="cotizacion-meta">Todavía no hay meses completos con IPC publicado para este plazo.</div>`;
     }
 
     const etiqueta = f => chMes(f.mes) + (f.parcial ? '*' : '');
     const textoTitulo = chColorTexto();
+    // Mes parcial: punto hueco (relleno del color de la tarjeta) y tramo punteado
+    const fondoTarjeta = colorTema('--surface-raised') || '#ffffff';
+    if (typeof Chart === 'undefined') return; // sin la librería: quedan la caja y la tabla
     chartCaucionesRealInstance = new Chart(chEl('chartCaucionesReal').getContext('2d'), {
         type: 'bar',
         data: {
@@ -515,26 +539,24 @@ function chRenderReal() {
                     data: filas.map(f => f.real),
                     borderColor: textoTitulo,
                     backgroundColor: textoTitulo,
-                    borderWidth: 2.5,
-                    pointRadius: 4,
+                    pointRadius: 3, // serie mensual corta: con puntos
+                    pointBackgroundColor: filas.map(f => (f.parcial ? fondoTarjeta : textoTitulo)),
+                    pointBorderColor: textoTitulo,
+                    pointBorderWidth: 2,
+                    segment: { borderDash: sg => (filas[sg.p0DataIndex].parcial || filas[sg.p1DataIndex].parcial ? [4, 4] : undefined) },
                     order: 0
                 },
                 {
                     label: `Caución ${chDias(dias)} (tasa del mes)`,
                     data: filas.map(f => f.caucion),
-                    backgroundColor: chAlpha(chColor(dias), 0.75),
-                    borderColor: chColor(dias),
-                    borderWidth: 1,
-                    borderRadius: 4,
+                    backgroundColor: chColor(dias),
                     order: 1
                 },
                 {
                     label: 'Inflación (IPC)',
                     data: filas.map(f => f.ipc),
-                    backgroundColor: 'rgba(22, 160, 133, 0.7)',
-                    borderColor: '#16a085',
-                    borderWidth: 1,
-                    borderRadius: 4,
+                    // Referencia: tinta del tema al 0,5, sin borde (3,36:1 sobre blanco)
+                    backgroundColor: chAlpha(colorTema('--serie-ref') || '#141a26', 0.5),
                     order: 2
                 }
             ]
@@ -556,6 +578,11 @@ function chRenderReal() {
         }
     });
 
+    // Nombre accesible con el plazo y el acumulado que ya muestra la caja
+    chEl('chartCaucionesReal').setAttribute('aria-label', acum
+        ? `Gráfico de caución a ${chDias(dias)} contra inflación, mes a mes, de ${chMes(acum.desde)} a ${chMes(acum.hasta)}. Resultado real acumulado: ${chPctS(acum.real)}.`
+        : `Gráfico de caución a ${chDias(dias)} contra inflación, mes a mes.`);
+
     const sinIpc = filas.filter(f => f.ipc === null).map(f => chMes(f.mes));
     meta.textContent = `Tasa del mes = lo que rinde la TNA promedio del mes renovando la caución al vencimiento (cada ${chDias(dias)}). `
         + 'Tasa real = (1 + tasa del mes) ÷ (1 + inflación) − 1. '
@@ -573,7 +600,7 @@ function chRenderTabla() {
     }
     const mensual = Object.fromEntries(plazos.map(d => [d, chMensual(chFiltrar(d))]));
     const meses = [...new Set(plazos.flatMap(d => [...mensual[d].keys()]))].sort().reverse();
-    thead.innerHTML = `<tr><th>Mes</th>${plazos.map(d => `<th>${chDias(d)}</th>`).join('')}</tr>`;
+    thead.innerHTML = `<tr><th scope="col">Mes</th>${plazos.map(d => `<th scope="col">${chDias(d)}</th>`).join('')}</tr>`;
     tbody.innerHTML = meses.map(m => {
         const parcial = plazos.some(d => chEsParcial(m, chSeries[d]));
         const celdas = plazos.map(d => {
@@ -582,17 +609,12 @@ function chRenderTabla() {
                 ? `<td>${chPct(x.prom)}<span class="dvsi-real">${chPct(x.min, 1)} – ${chPct(x.max, 1)} · ${x.n} d</span></td>`
                 : '<td>—</td>';
         }).join('');
-        return `<tr><td>${chMes(m)}${parcial ? '*' : ''}</td>${celdas}</tr>`;
+        return `<tr><th scope="row">${chMes(m)}${parcial ? '*' : ''}</th>${celdas}</tr>`;
     }).join('');
 }
 
-// Llamado también desde ux.js al cambiar de tema
-function renderGraficoCauciones() {
-    chRenderGrafico();
-    chRenderReal();
-}
-
 function chRenderTodo() {
+    chMarcarFiltro();
     chRenderResumen();
     chRenderGrafico();
     chRenderReal();
@@ -610,15 +632,20 @@ async function chCambioPlazos() {
         const cb = document.querySelector(`#chPlazos input[value="${d}"]`);
         if (cb) cb.checked = false;
     });
+    chMarcarFiltro(); // un plazo nuevo puede correr el primer o el último cierre cargado
     chRenderGrafico();
     chRenderTabla();
     chRenderResumen();
-    if (fallidos.length) chEl('chAviso').textContent = `No se pudo cargar: ${fallidos.map(chDias).join(', ')}.`;
+    if (fallidos.length) {
+        chEl('chAviso').textContent = `No se pudo cargar: ${fallidos.map(chDias).join(', ')}.`;
+        chEl('chAviso').classList.add('nota-aviso');
+    }
 }
 
 async function chCambioVista() {
     chGuardarPrefs();
     if (chEl('chVista').value === 'curva') await chAsegurar(CH_PLAZOS);
+    chMarcarFiltro();
     chRenderGrafico();
 }
 
@@ -628,7 +655,7 @@ function chCambioOpciones() {
 }
 
 function chCambioRango() {
-    document.querySelectorAll('#chFiltros .btn-quick-filter').forEach(b => b.classList.remove('active'));
+    chMarcarFiltro();
     chRenderResumen();
     chRenderGrafico();
     chRenderTabla();
@@ -646,11 +673,13 @@ async function chCambioPlazoReal() {
     chRenderReal();
 }
 
-function chFiltroRapido(tipo, boton) {
+// Rangos rápidos (1 mes · 3 meses · 6 meses · Todo), hasta el último cierre cargado
+function chRangoRapido(tipo) {
     const fechas = Object.values(chSeries).flat().map(p => p.fecha).sort();
-    if (!fechas.length) return;
+    if (!fechas.length) return null;
     const primera = fechas[0], ultima = fechas[fechas.length - 1];
     const meses = { '1m': 1, '3m': 3, '6m': 6 }[tipo];
+    if (!meses && tipo !== 'todo') return null;
     let desde = primera;
     if (meses) {
         const d = new Date(`${ultima}T00:00:00`);
@@ -658,21 +687,34 @@ function chFiltroRapido(tipo, boton) {
         const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         desde = iso > primera ? iso : primera;
     }
-    chEl('chDesde').value = desde;
-    chEl('chHasta').value = ultima;
+    return { desde, hasta: ultima };
+}
+
+// El filtro marcado se deriva del rango (clic, cambio a mano o link compartido). Solo mueve
+// .active: aria-pressed lo refleja ux.js
+function chMarcarFiltro() {
+    const desde = chEl('chDesde').value, hasta = chEl('chHasta').value;
+    document.querySelectorAll('#chFiltros .btn-quick-filter').forEach(b => {
+        const r = chRangoRapido(b.dataset.rango);
+        b.classList.toggle('active', Boolean(r && r.desde === desde && r.hasta === hasta));
+    });
+}
+
+function chFiltroRapido(tipo) {
+    const r = chRangoRapido(tipo);
+    if (!r) return;
+    chEl('chDesde').value = r.desde;
+    chEl('chHasta').value = r.hasta;
+    chMarcarFiltro();
     chRenderResumen();
     chRenderGrafico();
     chRenderTabla();
-    document.querySelectorAll('#chFiltros .btn-quick-filter').forEach(b => b.classList.toggle('active', b === boton));
 }
 
 function exportarGraficoCauciones() {
     if (!chartCaucionesInstance) return;
     const r = chRango();
-    const a = document.createElement('a');
-    a.href = chartCaucionesInstance.toBase64Image('image/png', 1);
-    a.download = `cauciones-${chEl('chVista').value}${r ? `-${r.desde}_a_${r.hasta}` : ''}.png`;
-    a.click();
+    exportarGraficoPNG(chartCaucionesInstance, `cauciones-${chEl('chVista').value}${r ? `-${r.desde}_a_${r.hasta}` : ''}.png`);
 }
 
 async function initCaucionesHistorico(forzar = false) {
@@ -690,7 +732,8 @@ async function initCaucionesHistorico(forzar = false) {
     }
 
     box.classList.remove('cotizacion-error');
-    meta.textContent = 'Cargando el histórico de cauciones...';
+    box.setAttribute('aria-busy', 'true');
+    meta.textContent = 'Cargando el histórico de cauciones…';
     const necesarios = [...new Set([
         ...chSeleccionados(),
         Number(chEl('chPlazoResumen').value),
@@ -707,7 +750,8 @@ async function initCaucionesHistorico(forzar = false) {
         chInicializado = false; // permite reintentar al volver a la pestaña
         box.classList.add('cotizacion-error');
         ['chUltimo', 'chVariacion', 'chPromedio30', 'chMinMax'].forEach(id => { if (chEl(id)) chEl(id).textContent = '—'; });
-        meta.textContent = 'No se pudo cargar el histórico de cauciones. Reintentá con el botón de abajo.';
+        meta.textContent = 'No se pudo cargar el histórico de cauciones. ' + textoReintento('Actualizar');
+        box.removeAttribute('aria-busy');
         return;
     }
     fallidos.forEach(d => {
@@ -715,6 +759,7 @@ async function initCaucionesHistorico(forzar = false) {
         if (cb) cb.checked = false;
     });
 
+    box.removeAttribute('aria-busy');
     chPoblarFechas();
     chRenderTodo();
 }

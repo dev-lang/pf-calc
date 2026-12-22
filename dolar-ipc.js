@@ -9,7 +9,7 @@
 //   > 0  → el dólar subió más que los precios (el peso se depreció en términos reales)
 //   < 0  → el dólar subió menos que los precios (atraso / apreciación real del peso)
 
-/* global colorSerie, serieIPC, obtenerIPCNivelGeneral, calcularVariacionesIPC, formatearMesIPC, formatearPorcentajeIPC, Chart, parametroCompartido */
+/* global colorSerie, colorTema, llenarSelectsMeses, corregirRangoMeses, exportarGraficoPNG, serieIPC, obtenerIPCNivelGeneral, calcularVariacionesIPC, formatearMesIPC, formatearPorcentajeIPC, Chart, parametroCompartido, iniciarCarga, terminarCarga, textoReintento, hoyAR, pedirConLimite */
 
 // Cada casa tiene siempre su color (--serie-N del tema, orden validado para daltonismo)
 const DVSI_CASAS = {
@@ -49,7 +49,7 @@ function dvsiGuardarPrefs() {
 }
 
 function dvsiMesActual() {
-    const hoy = new Date();
+    const hoy = hoyAR();
     return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
 }
 
@@ -89,7 +89,7 @@ function dvsiAgruparMensual(serieDiaria) {
 function dvsiCargarCasa(casa) {
     if (dvsiMensualPorCasa[casa]) return Promise.resolve(dvsiMensualPorCasa[casa]);
     if (!dvsiPromesasCasa[casa]) {
-        dvsiPromesasCasa[casa] = fetch(`https://api.argentinadatos.com/v1/cotizaciones/dolares/${casa}`)
+        dvsiPromesasCasa[casa] = pedirConLimite(`https://api.argentinadatos.com/v1/cotizaciones/dolares/${casa}`, 30000)
             .then(r => {
                 if (!r.ok) throw new Error(`Respuesta no OK (${casa}): ${r.status}`);
                 return r.json();
@@ -141,15 +141,10 @@ function dvsiReal(varDolar, varIPC) {
     return ((1 + varDolar / 100) / (1 + varIPC / 100) - 1) * 100;
 }
 
+// La inflación es la referencia, no una serie más: va en tinta (--serie-ref), nunca en un --serie-N
 function dvsiColorIPC() {
-    const v = getComputedStyle(document.documentElement).getPropertyValue('--accent-ipc').trim();
-    return v || '#16a085';
-}
-
-function dvsiAlpha(hex, a) {
-    const h = hex.replace('#', '');
-    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
-    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    const v = typeof colorTema === 'function' ? colorTema('--serie-ref') : '';
+    return v || '#141a26';
 }
 
 function dvsiPoblarMeses() {
@@ -163,14 +158,10 @@ function dvsiPoblarMeses() {
     // dic-2016 es la base del IPC: la primera variación mensual es ene-2017
     for (let m = '2017-01'; m <= fin; m = dvsiSumarMeses(m, 1)) meses.push(m);
 
-    const opciones = meses.map(m => {
-        const sinIPC = m > ultimoIPC ? ' (sin IPC aún)' : '';
-        return `<option value="${m}">${formatearMesIPC(m)}${sinIPC}</option>`;
-    }).join('');
     const desdePrevio = desdeSel.value;
     const hastaPrevio = hastaSel.value;
-    desdeSel.innerHTML = opciones;
-    hastaSel.innerHTML = opciones;
+    // Mismo armado que IPC y Calc. inflación: opciones agrupadas por año
+    llenarSelectsMeses([desdeSel, hastaSel], meses, m => `${formatearMesIPC(m)}${m > ultimoIPC ? ' (sin IPC aún)' : ''}`);
 
     // Por defecto: últimos 12 meses con IPC publicado
     desdeSel.value = meses.includes(desdePrevio) ? desdePrevio : dvsiSumarMeses(ultimoIPC, -11);
@@ -182,22 +173,41 @@ function dvsiPoblarMeses() {
     if (meses.includes(link('dvsiHasta'))) hastaSel.value = link('dvsiHasta');
 }
 
-function dvsiAplicarFiltroRapido(tipo, boton) {
-    if (dvsiIPC.length === 0) return;
+// Atajos de período: siempre hasta el último IPC publicado
+function dvsiRangoRapido(tipo) {
+    if (dvsiIPC.length === 0) return null;
     const ultimoIPC = dvsiIPC[dvsiIPC.length - 1].mes;
-    const desdeSel = document.getElementById('dvsiDesde');
-    const hastaSel = document.getElementById('dvsiHasta');
+    const inicio = { '6m': -5, '12m': -11, '24m': -23 };
     let desde;
     if (tipo === 'anio') desde = `${ultimoIPC.slice(0, 4)}-01`;
-    else if (tipo === '12m') desde = dvsiSumarMeses(ultimoIPC, -11);
-    else if (tipo === '24m') desde = dvsiSumarMeses(ultimoIPC, -23);
-    else if (tipo === '6m') desde = dvsiSumarMeses(ultimoIPC, -5);
-    else return;
-    desdeSel.value = desde < '2017-01' ? '2017-01' : desde;
-    hastaSel.value = ultimoIPC;
+    else if (tipo in inicio) desde = dvsiSumarMeses(ultimoIPC, inicio[tipo]);
+    else return null;
+    return { desde: desde < '2017-01' ? '2017-01' : desde, hasta: ultimoIPC };
+}
 
-    document.querySelectorAll('#dvsiFiltros .btn-quick-filter').forEach(b => b.classList.remove('active'));
-    if (boton) boton.classList.add('active');
+function dvsiAplicarFiltroRapido(tipo) {
+    const r = dvsiRangoRapido(tipo);
+    if (!r) return;
+    document.getElementById('dvsiDesde').value = r.desde;
+    document.getElementById('dvsiHasta').value = r.hasta;
+    dvsiActualizar();
+}
+
+// El atajo marcado se deriva del rango (clic, cambio a mano o link compartido). Solo mueve
+// .active: aria-pressed lo refleja ux.js
+function dvsiMarcarFiltroRapido() {
+    const desde = document.getElementById('dvsiDesde').value;
+    const hasta = document.getElementById('dvsiHasta').value;
+    document.querySelectorAll('#dvsiFiltros .btn-quick-filter').forEach(b => {
+        const r = dvsiRangoRapido(b.dataset.filtro);
+        b.classList.toggle('active', Boolean(r && r.desde === desde && r.hasta === hasta));
+    });
+}
+
+// Desde/Hasta a mano: si quedan cruzados se corre el otro extremo, en vez de dejar
+// en pantalla los resultados del rango anterior
+function dvsiCambioRango(cual) {
+    corregirRangoMeses(document.getElementById('dvsiDesde'), document.getElementById('dvsiHasta'), cual);
     dvsiActualizar();
 }
 
@@ -240,15 +250,10 @@ function dvsiAcumulados(rango, casas) {
     return { ipc, ipcCompleto, hastaIPC, dolares };
 }
 
-function dvsiClaseSigno(valor) {
-    if (!Number.isFinite(valor) || Math.abs(valor) < 0.05) return '';
-    return valor > 0 ? 'dvsi-pos' : 'dvsi-neg';
-}
-
 function dvsiCelda(dato) {
     if (!dato || !Number.isFinite(dato.variacion)) return '<td>—</td>';
     const real = Number.isFinite(dato.real)
-        ? `<span class="dvsi-real ${dvsiClaseSigno(dato.real)}">real ${formatearPorcentajeIPC(dato.real)}</span>`
+        ? `<span class="dvsi-real">real ${formatearPorcentajeIPC(dato.real)}</span>`
         : '';
     return `<td>${formatearPorcentajeIPC(dato.variacion)}${real}</td>`;
 }
@@ -260,44 +265,44 @@ function dvsiRenderResumen(rango, casas, acum) {
 
     let html = `
         <div class="cotizacion-item">
-            <span>Inflación (IPC)${acum.ipcCompleto ? '' : ` <small>hasta ${formatearMesIPC(acum.hastaIPC)}</small>`}:</span>
+            <span>Inflación (IPC)${acum.ipcCompleto ? '' : ` <small>hasta ${formatearMesIPC(acum.hastaIPC)}</small>`}</span>
             <span class="precio-dolar">${formatearPorcentajeIPC(acum.ipc)}</span>
         </div>`;
     casas.forEach(casa => {
         const d = acum.dolares[casa];
         const real = Number.isFinite(d.real)
-            ? ` <span class="dvsi-real-inline ${dvsiClaseSigno(d.real)}">(real ${formatearPorcentajeIPC(d.real)})</span>`
+            ? ` <span class="dvsi-real-inline">(real ${formatearPorcentajeIPC(d.real)})</span>`
             : '';
         html += `
         <div class="cotizacion-item">
-            <span>Dólar ${DVSI_CASAS[casa].nombre}:</span>
+            <span>Dólar ${DVSI_CASAS[casa].nombre}</span>
             <span class="precio-dolar">${formatearPorcentajeIPC(d.variacion)}${real}</span>
         </div>`;
     });
     cont.innerHTML = html;
 
     const precio = document.getElementById('dvsiPrecio').value === 'promedio' ? 'promedio mensual' : 'cierre de mes';
-    let texto = `${periodo} (incluye la variación de ${formatearMesIPC(rango.desde)}) · Dólar: ${precio}, cotización de venta`;
-    if (!acum.ipcCompleto) texto += ` · El IPC de ${formatearMesIPC(dvsiSumarMeses(acum.hastaIPC, 1))} en adelante todavía no fue publicado; la variación real se calcula hasta ${formatearMesIPC(acum.hastaIPC)}`;
-    texto += ' · Fuentes: ArgentinaDatos (dólares), INDEC (IPC)';
+    // Una frase: la base es el mes anterior al rango, igual que el eje del acumulado.
+    // El IPC sin publicar se avisa aparte, con ícono, en #dvsiAviso
+    const texto = `${periodo}, base ${formatearMesIPC(rango.base)} · Dólar: ${precio}, venta · Fuentes: ArgentinaDatos (dólares) e INDEC (IPC)`;
     meta.textContent = texto;
 }
 
 function dvsiRenderTabla(rango, casas, filas, acum) {
     const thead = document.getElementById('dvsiThead');
     const tbody = document.getElementById('dvsiTbody');
-    thead.innerHTML = `<tr><th>Mes</th><th>IPC</th>${casas.map(c => `<th>${DVSI_CASAS[c].nombre}</th>`).join('')}</tr>`;
+    thead.innerHTML = `<tr><th scope="col">Mes</th><th scope="col">IPC</th>${casas.map(c => `<th scope="col">${DVSI_CASAS[c].nombre}</th>`).join('')}</tr>`;
 
     const filaAcum = `
         <tr class="dvsi-fila-acum">
-            <td>Acumulado</td>
-            <td>${formatearPorcentajeIPC(acum.ipc)}</td>
+            <th scope="row">Acumulado</th>
+            <td>${formatearPorcentajeIPC(acum.ipc)}${acum.ipcCompleto ? '' : `<span class="dvsi-real">hasta ${formatearMesIPC(acum.hastaIPC)}</span>`}</td>
             ${casas.map(c => dvsiCelda(acum.dolares[c])).join('')}
         </tr>`;
     const filasHtml = filas.slice().reverse().map(f => `
         <tr>
-            <td>${formatearMesIPC(f.mes)}</td>
-            <td>${formatearPorcentajeIPC(f.ipc)}</td>
+            <th scope="row">${formatearMesIPC(f.mes)}</th>
+            <td>${Number.isFinite(f.ipc) ? formatearPorcentajeIPC(f.ipc) : '<span class="dvsi-sin-dato">sin publicar</span>'}</td>
             ${casas.map(c => dvsiCelda(f.dolares[c])).join('')}
         </tr>`).join('');
     tbody.innerHTML = filaAcum + filasHtml;
@@ -323,12 +328,13 @@ function dvsiRenderGrafico(rango, casas, filas) {
                 const idx = dvsiIndiceIPC(m);
                 return Number.isFinite(idx) && Number.isFinite(baseIPC) ? (idx / baseIPC) * 100 : null;
             }),
+            // Referencia: línea plena en tinta, 2 px, punteada, sin puntos y siempre arriba
             borderColor: colorIPC,
-            backgroundColor: dvsiAlpha(colorIPC, 0.12),
-            borderWidth: 3,
+            backgroundColor: colorIPC,
+            borderWidth: 2,
             borderDash: [6, 4],
-            tension: 0.2,
-            pointRadius: 2
+            pointRadius: 0,
+            order: 0
         });
         casas.forEach(casa => {
             const base = dvsiValorDolar(casa, rango.base);
@@ -339,10 +345,8 @@ function dvsiRenderGrafico(rango, casas, filas) {
                     return Number.isFinite(v) && Number.isFinite(base) ? (v / base) * 100 : null;
                 }),
                 borderColor: dvsiColor(casa),
-                backgroundColor: dvsiAlpha(dvsiColor(casa), 0.12),
-                borderWidth: 2,
-                tension: 0.2,
-                pointRadius: 2
+                backgroundColor: dvsiColor(casa),
+                pointRadius: mesesConBase.length > 24 ? 0 : 3 // serie mensual corta: con puntos
             });
         });
         tituloY = `Índice (${formatearMesIPC(rango.base)} = 100)`;
@@ -351,32 +355,35 @@ function dvsiRenderGrafico(rango, casas, filas) {
         casas.forEach(casa => {
             datasets.push({
                 type: 'bar',
-                label: `Dólar ${DVSI_CASAS[casa].nombre} (real)`,
+                label: `Dólar ${DVSI_CASAS[casa].nombre}`, // el eje ya dice que es la variación real
                 data: filas.map(f => f.dolares[casa].real),
-                backgroundColor: dvsiAlpha(dvsiColor(casa), 0.65),
-                borderColor: dvsiColor(casa),
-                borderWidth: 1
+                backgroundColor: dvsiColor(casa)
             });
         });
-        tituloY = 'Variación real vs IPC (%)';
+        // La línea del 0 la marca la grilla común; el título dice qué significa
+        tituloY = 'Variación real (0 = igual que el IPC)';
     } else {
         labels = filas.map(f => formatearMesIPC(f.mes));
+        // La inflación como listón escalonado punteado sobre cada grupo de barras:
+        // se lee "¿la barra pasa la línea?" en vez de comparar una barra más
         datasets.push({
-            type: 'bar',
+            type: 'line',
             label: 'IPC',
             data: filas.map(f => f.ipc),
-            backgroundColor: dvsiAlpha(colorIPC, 0.7),
             borderColor: colorIPC,
-            borderWidth: 1
+            backgroundColor: colorIPC,
+            borderWidth: 2,
+            borderDash: [6, 4],
+            stepped: 'middle',
+            pointRadius: 0,
+            order: 0
         });
         casas.forEach(casa => {
             datasets.push({
                 type: 'bar',
                 label: `Dólar ${DVSI_CASAS[casa].nombre}`,
                 data: filas.map(f => f.dolares[casa].variacion),
-                backgroundColor: dvsiAlpha(dvsiColor(casa), 0.65),
-                borderColor: dvsiColor(casa),
-                borderWidth: 1
+                backgroundColor: dvsiColor(casa)
             });
         });
         tituloY = 'Variación mensual (%)';
@@ -406,11 +413,19 @@ function dvsiRenderGrafico(rango, casas, filas) {
                 }
             },
             scales: {
-                x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
                 y: { title: { display: true, text: tituloY } }
             }
         }
     });
+    // Nombre accesible con la vista, los dólares y el rango que se ven
+    const nombres = casas.map(c => DVSI_CASAS[c].nombre).join(', ');
+    const delDolar = nombres ? `del dólar (${nombres})` : 'del dólar';
+    const queMuestra = {
+        acumulado: `Evolución acumulada ${delDolar} y de la inflación, base 100`,
+        real: `Variación real ${delDolar} contra la inflación, mes a mes`
+    }[vista] || `Variación mensual ${delDolar} y de la inflación`;
+    canvas.setAttribute('aria-label', `Gráfico. ${queMuestra}, de ${labels[0]} a ${labels[labels.length - 1]}. Los datos mes a mes están en la tabla de abajo.`);
 }
 
 // Llamado también desde ux.js al cambiar de tema
@@ -422,17 +437,26 @@ function dvsiActualizar() {
     if (dvsiIPC.length === 0) return;
     const aviso = document.getElementById('dvsiAviso');
     const rango = dvsiRango();
+    dvsiMarcarFiltroRapido();
     if (!rango) {
-        aviso.textContent = 'El mes "Desde" tiene que ser anterior o igual al mes "Hasta".';
+        // Respaldo: el cambio a mano ya corrige el otro extremo (dvsiCambioRango)
+        aviso.textContent = 'El mes «Desde» tiene que ser anterior o igual al mes «Hasta».';
         return;
     }
     const casas = dvsiCasasSeleccionadas().filter(c => dvsiMensualPorCasa[c]);
 
-    // Avisar si alguna casa no tiene datos al inicio del rango (p. ej. cripto o CCL antes de que existieran en la fuente)
+    // Avisos junto al resumen: primero el IPC que falta, después las casas sin historia
+    const avisos = [];
+    const ultimoIPC = dvsiIPC[dvsiIPC.length - 1].mes;
+    if (rango.hasta > ultimoIPC) {
+        avisos.push(`El INDEC todavía no publicó el IPC de ${formatearMesIPC(dvsiSumarMeses(ultimoIPC, 1))}. La inflación y la variación real llegan hasta ${formatearMesIPC(ultimoIPC)}; la suba del dólar, hasta ${formatearMesIPC(rango.hasta)}.`);
+    }
+    // Alguna casa sin datos al inicio del rango (p. ej. cripto o CCL antes de que existieran en la fuente)
     const sinHistoria = casas.filter(c => !Number.isFinite(dvsiValorDolar(c, rango.base)));
-    aviso.textContent = sinHistoria.length
-        ? `Sin cotización de ${sinHistoria.map(c => DVSI_CASAS[c].nombre).join(', ')} para ${formatearMesIPC(rango.base)}: el acumulado de esa serie no se puede calcular desde ese mes. Probá un rango más reciente.`
-        : '';
+    if (sinHistoria.length) {
+        avisos.push(`Sin cotización de ${sinHistoria.map(c => DVSI_CASAS[c].nombre).join(', ')} para ${formatearMesIPC(rango.base)}: el acumulado de esa serie no se puede calcular desde ese mes. Probá un rango más reciente.`);
+    }
+    aviso.textContent = avisos.join(' ');
 
     const filas = dvsiCalcularFilas(rango, casas);
     const acum = dvsiAcumulados(rango, casas);
@@ -447,7 +471,7 @@ async function dvsiCambioCasas() {
     const pendientes = dvsiCasasSeleccionadas().filter(c => !dvsiMensualPorCasa[c]);
     let avisoFallo = '';
     if (pendientes.length) {
-        meta.textContent = `Cargando histórico de ${pendientes.map(c => DVSI_CASAS[c].nombre).join(', ')}...`;
+        meta.textContent = `Cargando el histórico de ${pendientes.map(c => DVSI_CASAS[c].nombre).join(', ')}…`;
         const resultados = await Promise.allSettled(pendientes.map(dvsiCargarCasa));
         const fallidas = pendientes.filter((c, i) => resultados[i].status === 'rejected');
         if (fallidas.length) {
@@ -475,10 +499,7 @@ function dvsiCambioOpciones() {
 function exportarGraficoDolarIPC() {
     if (!chartDolarIPCInstance) return;
     const rango = dvsiRango();
-    const link = document.createElement('a');
-    link.href = chartDolarIPCInstance.toBase64Image('image/png', 1);
-    link.download = `dolar-vs-ipc-${rango ? `${rango.desde}_a_${rango.hasta}` : 'grafico'}.png`;
-    link.click();
+    exportarGraficoPNG(chartDolarIPCInstance, `dolar-vs-ipc-${rango ? `${rango.desde}_a_${rango.hasta}` : 'grafico'}.png`);
 }
 
 async function initDolarVsIPC(forzar = false) {
@@ -509,9 +530,9 @@ async function initDolarVsIPC(forzar = false) {
         if (prefs.vista) document.getElementById('dvsiVista').value = prefs.vista;
     }
 
-    if (btn) btn.disabled = true;
+    if (!iniciarCarga(box, btn)) return;
     box.classList.remove('cotizacion-error');
-    meta.textContent = 'Consultando IPC (INDEC) e históricos del dólar (ArgentinaDatos)...';
+    meta.textContent = 'Consultando el IPC y los históricos del dólar…';
 
     try {
         const casas = dvsiCasasSeleccionadas();
@@ -534,12 +555,13 @@ async function initDolarVsIPC(forzar = false) {
                 `No se pudo obtener el histórico de ${fallidas.map(c => DVSI_CASAS[c].nombre).join(', ')}.`;
         }
     } catch (error) {
-        console.error('Error al cargar Dólar vs Inflación:', error);
+        console.error('Error al cargar Dólar vs. inflación:', error);
         dvsiInicializado = false; // permite reintentar al volver a la pestaña
         box.classList.add('cotizacion-error');
         document.getElementById('dvsiResumenItems').innerHTML = '';
-        meta.textContent = 'No se pudieron obtener los datos. Reintentá con el botón de abajo.';
+        document.getElementById('dvsiAviso').textContent = ''; // sin avisos viejos dentro de la caja de error
+        meta.textContent = 'No se pudieron obtener los datos. ' + textoReintento('Actualizar');
     } finally {
-        if (btn) btn.disabled = false;
+        terminarCarga(box, btn);
     }
 }
