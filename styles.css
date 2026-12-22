@@ -83,6 +83,13 @@
     --sidebar-active-bg: #ffffff;
     --sidebar-active-text: #141a26;
 
+    /* Gráficos y controles */
+    --chart-grid: #eef0f4;
+    --tooltip-bg: #141a26;
+    --tooltip-text: #ffffff;
+    --tooltip-border: rgba(20, 26, 38, 0);
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%235c6578' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+
     --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
     color-scheme: light;
@@ -122,6 +129,11 @@
         --surface: #141922;
         --surface-tint: #1a2029;
         --page-bg: #0b0e14;
+        --chart-grid: #1f2630;
+        --tooltip-bg: #242c3a;
+        --tooltip-text: #eef1f6;
+        --tooltip-border: rgba(255, 255, 255, 0.12);
+        --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23949cad' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
         --surface-tint-brand: rgba(90, 169, 234, 0.08);
         --surface-tint-danger: #2a171a;
         --surface-tint-winner: #2c2614;
@@ -177,6 +189,11 @@
     --surface: #141922;
     --surface-tint: #1a2029;
     --page-bg: #0b0e14;
+    --chart-grid: #1f2630;
+    --tooltip-bg: #242c3a;
+    --tooltip-text: #eef1f6;
+    --tooltip-border: rgba(255, 255, 255, 0.12);
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23949cad' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
     --surface-tint-brand: rgba(90, 169, 234, 0.08);
     --surface-tint-danger: #2a171a;
     --surface-tint-winner: #2c2614;
@@ -1764,5 +1781,424 @@ a:focus-visible,
 
     body.con-resumen-movil {
         padding-bottom: 64px;
+    }
+}
+
+/* =====================================================================
+   Refinamiento: jerarquía, datos y estados
+   Misma dirección (tinta + un acento, sin adornos): más orden y densidad.
+   ===================================================================== */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* ----- Título + bajada (antes: recuadro gris "Info:") ----- */
+h1 {
+    margin-bottom: 8px;
+}
+
+.info {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: var(--space-4);
+    max-width: 70ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.info strong {
+    color: var(--text-body);
+    font-weight: 600;
+}
+
+.info-mas summary {
+    list-style: none;
+    white-space: nowrap;
+    border-radius: 4px;
+}
+
+.info-mas summary::-webkit-details-marker {
+    display: none;
+}
+
+.info-mas[open] summary {
+    display: inline;
+}
+
+.info-mas-cerrar,
+.info-mas[open] .info-mas-abrir {
+    display: none;
+}
+
+.info-mas[open] .info-mas-cerrar {
+    display: inline;
+}
+
+.info-mas-texto {
+    display: block;
+    margin-top: 6px;
+}
+
+summary:focus-visible,
+.tabla-larga:focus-visible {
+    outline: 3px solid var(--brand-1);
+    outline-offset: 2px;
+}
+
+/* ----- Selects: flecha propia, con aire a la derecha ----- */
+select {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: var(--select-chevron);
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 12px 8px;
+    padding-right: 40px;
+    text-overflow: ellipsis;
+}
+
+.chart-toolbar select,
+.ch-titulo-resumen select {
+    background-position: right 10px center;
+    padding-right: 30px;
+}
+
+/* ----- Cajas de indicadores: filas dato / valor ----- */
+.cotizaciones-box h3 {
+    margin-bottom: 6px;
+}
+
+.cotizacion-item {
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 0;
+    padding: 11px 0;
+}
+
+.cotizacion-item > span:first-child {
+    min-width: 0;
+}
+
+.cotizacion-item .precio-dolar {
+    flex: 0 1 auto;
+    max-width: 64%;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Aclaración chica debajo del valor (fecha, cantidad de días) */
+.dato-nota {
+    display: block;
+    margin-top: 1px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.cotizacion-meta {
+    line-height: 1.45;
+}
+
+/* Error de una fuente de datos: la caja no cambia de color, avisa el texto */
+.cotizacion-error {
+    background: var(--surface);
+}
+
+.cotizacion-error .cotizacion-meta {
+    font-size: 13px;
+}
+
+.sidebar-stat-card.stat-error .sidebar-stat-valor {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* ----- Tablas ----- */
+.tabla-wrap {
+    overflow: auto;
+    padding: 0;
+    background: var(--surface);
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.tabla-larga {
+    max-height: min(70vh, 620px);
+}
+
+.tabla-comparacion {
+    margin-top: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabla-comparacion th,
+.tabla-comparacion td {
+    padding: 10px 16px;
+}
+
+/* La primera columna es el nombre (mes, fecha, opción); el resto son números */
+.tabla-comparacion th:not(:first-child),
+.tabla-comparacion td:not(:first-child) {
+    text-align: right;
+}
+
+.tabla-comparacion thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-tint);
+    border-bottom-color: var(--border-medium);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.tabla-comparacion tbody tr:last-child td {
+    border-bottom: none;
+}
+
+@media (hover: hover) {
+    .tabla-comparacion tbody tr:not(.fila-ganadora):not(.dvsi-fila-acum):hover td {
+        background: var(--surface-tint);
+    }
+}
+
+.tabla-comparacion .ch-caption {
+    padding: 10px 16px;
+}
+
+/* ----- Gráficos ----- */
+.chart-card {
+    border: none;
+}
+
+/* ----- Estado vacío del resultado ----- */
+.results-empty {
+    border: none;
+    background: var(--surface-tint);
+    box-shadow: var(--ring);
+    padding: 22px 24px;
+    text-align: left;
+}
+
+.results-empty-titulo {
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-title);
+}
+
+.results-empty-texto {
+    max-width: 42ch;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* Silueta de las filas que van a aparecer (solo con el resultado al costado) */
+.results-empty-filas {
+    display: none;
+}
+
+@media (min-width: 1100px) {
+    .results-empty-filas {
+        display: block;
+        margin-top: 18px;
+    }
+
+    .results-empty-filas span {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 40px;
+        border-top: 1px solid var(--border-medium);
+    }
+
+    .results-empty-filas span::before,
+    .results-empty-filas span::after {
+        content: '';
+        height: 8px;
+        border-radius: 4px;
+        background: var(--border-medium);
+    }
+
+    .results-empty-filas span::before { width: 38%; }
+    .results-empty-filas span::after { width: 22%; }
+    .results-empty-filas span:nth-child(2)::before { width: 30%; }
+    .results-empty-filas span:nth-child(2)::after { width: 16%; }
+    .results-empty-filas span:nth-child(3)::before { width: 44%; }
+    .results-empty-filas span:nth-child(3)::after { width: 26%; }
+}
+
+/* ----- Resultado ----- */
+.result-item {
+    gap: 16px;
+    align-items: baseline;
+}
+
+.result-value {
+    font-weight: 600;
+    text-align: right;
+}
+
+/* ----- Botones secundarios ----- */
+.btn-refresh,
+.btn-quick-filter,
+.chip,
+.btn-quitar-fila,
+.btn-agregar-fila {
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.btn-refresh {
+    font-weight: 500;
+}
+
+.btn-refresh:active,
+.btn-quick-filter:active,
+.chip:active {
+    transform: scale(0.97);
+}
+
+.chip {
+    min-height: 30px;
+    min-width: 40px;
+}
+
+/* "Quitar" es una acción secundaria: sin relleno rojo */
+.btn-quitar-fila {
+    background: transparent;
+    color: var(--accent-danger-dark);
+    border: 1px solid transparent;
+    font-weight: 500;
+}
+
+.btn-quitar-fila:hover {
+    filter: none;
+    background: var(--surface-tint-danger);
+    border-color: var(--accent-danger);
+}
+
+.btn-agregar-fila {
+    border-width: 1px;
+}
+
+/* ----- Áreas táctiles de 44px ----- */
+@media (pointer: coarse) {
+    .btn-refresh,
+    .btn-quick-filter,
+    .btn-quitar-fila,
+    .chart-toolbar select,
+    .ch-titulo-resumen select {
+        min-height: 44px;
+    }
+
+    .chip {
+        min-height: 44px;
+        min-width: 48px;
+        padding: 0 14px;
+    }
+
+    .chips {
+        gap: 8px;
+    }
+}
+
+/* ----- Celular ----- */
+@media (max-width: 768px) {
+    .tabs {
+        scroll-padding-inline: 12px;
+        overscroll-behavior-x: contain;
+    }
+
+    .info {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .cotizaciones-box {
+        padding: 16px 16px;
+    }
+
+    .chart-card {
+        padding: 14px 12px 14px;
+    }
+
+    .chart-toolbar {
+        gap: 8px 12px;
+    }
+
+    .tabla-comparacion th,
+    .tabla-comparacion td {
+        padding: 10px 12px;
+    }
+
+    .cotizacion-item .precio-dolar {
+        max-width: 60%;
+    }
+}
+
+/* Dólar vs Inflación sin datos: queda solo el aviso con "Actualizar"
+   (antes se veían los filtros en "Cargando...", un gráfico vacío y una tabla vacía) */
+#dolar-vs-ipc:has(#dvsiResumenBox.cotizacion-error) > :is(.chart-card, .tabla-wrap, .form-row, .quick-filters, .dvsi-casas) {
+    display: none;
+}
+
+/* Tabla del comparador: va dentro del panel de resultado, sin caja propia */
+.results .tabla-wrap {
+    box-shadow: none;
+    border-radius: 0;
+    margin-inline: -6px;
+}
+
+.results .tabla-comparacion thead th {
+    background: transparent;
+}
+
+.badge-ganador {
+    display: inline-block;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .results {
+        padding: 20px 18px;
+    }
+
+    .badge-ganador {
+        display: block;
+        width: fit-content;
+        margin: 4px 0 0;
+    }
+
+    .tabla-comparacion th,
+    .tabla-comparacion td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    .tabla-comparacion th:first-child,
+    .tabla-comparacion td:first-child {
+        padding-left: 12px;
+    }
+
+    .tabla-comparacion th:last-child,
+    .tabla-comparacion td:last-child {
+        padding-right: 12px;
+    }
+
+    /* Los encabezados largos se parten en dos renglones para que entren las columnas */
+    .tabla-comparacion thead th {
+        white-space: normal;
+        vertical-align: bottom;
     }
 }

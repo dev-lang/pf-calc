@@ -358,7 +358,8 @@
         const vacio = columna.querySelector('.results-empty');
         if (vacio) {
             vacio.hidden = hayResultado;
-            vacio.textContent = form.dataset.mensaje || 'Completá los datos para ver el resultado.';
+            const texto = vacio.querySelector('.results-empty-texto');
+            if (texto) texto.textContent = form.dataset.mensaje || MENSAJE_VACIO;
         }
         const acciones = columna.querySelector('.results-actions');
         if (acciones) acciones.hidden = !hayResultado;
@@ -436,6 +437,8 @@
     // Layout: formulario + resultado
     // ------------------------------------------
 
+    const MENSAJE_VACIO = 'Completá los datos y el resultado aparece acá, sin tocar ningún botón.';
+
     function armarLayout(formId) {
         const form = document.getElementById(formId);
         const resultados = document.getElementById(FORMULARIOS[formId]);
@@ -449,7 +452,10 @@
         const vacio = document.createElement('div');
         vacio.className = 'results-empty';
         vacio.setAttribute('aria-live', 'polite');
-        vacio.textContent = 'Completá los datos para ver el resultado.';
+        // Título + ayuda + silueta de las filas que van a aparecer
+        vacio.innerHTML = '<p class="results-empty-titulo">Resultado</p><p class="results-empty-texto"></p>'
+            + '<div class="results-empty-filas" aria-hidden="true"><span></span><span></span><span></span></div>';
+        vacio.querySelector('.results-empty-texto').textContent = MENSAJE_VACIO;
 
         const acciones = document.createElement('div');
         acciones.className = 'results-actions';
@@ -764,14 +770,107 @@
     function actualizarColoresGraficos() {
         if (typeof Chart === 'undefined') return;
         const css = getComputedStyle(document.documentElement);
-        Chart.defaults.color = css.getPropertyValue('--text-body').trim();
+        Chart.defaults.color = css.getPropertyValue('--text-muted').trim();
         Chart.defaults.borderColor = css.getPropertyValue('--border-light').trim();
+        configurarGraficos(css);
         /* global chartIPCInstance, chartRiesgoPaisInstance, chartDolarIPCInstance, chartCaucionesInstance, chartCaucionesRealInstance, renderGraficoIPC, renderGraficoRiesgoPais, renderGraficoDolarIPC, chRenderGrafico, chRenderReal */
         if (typeof chartIPCInstance !== 'undefined' && chartIPCInstance) renderGraficoIPC();
         if (typeof chartRiesgoPaisInstance !== 'undefined' && chartRiesgoPaisInstance) renderGraficoRiesgoPais();
         if (typeof chartDolarIPCInstance !== 'undefined' && chartDolarIPCInstance) renderGraficoDolarIPC();
         if (typeof chartCaucionesInstance !== 'undefined' && chartCaucionesInstance && typeof chRenderGrafico === 'function') chRenderGrafico();
         if (typeof chartCaucionesRealInstance !== 'undefined' && chartCaucionesRealInstance && typeof chRenderReal === 'function') chRenderReal();
+    }
+
+    // Mismos criterios en todos los gráficos: números en formato argentino, tipografía del
+    // sitio, leyenda que distingue línea de barra y tooltip con los colores del tema.
+    let leyendaOriginal = null;
+    function configurarGraficos(css) {
+        const d = Chart.defaults;
+        const token = nombre => css.getPropertyValue(nombre).trim();
+        d.locale = 'es-AR';
+        d.font.family = token('--font-sans') || d.font.family;
+        d.font.size = 12;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.animation = false;
+        else d.animation.duration = 250;
+
+        const leyenda = d.plugins.legend;
+        leyenda.align = 'start';
+        leyenda.labels.usePointStyle = true;
+        leyenda.labels.boxWidth = 10;
+        leyenda.labels.boxHeight = 10;
+        leyenda.labels.pointStyleWidth = 20;
+        leyenda.labels.padding = 14;
+        leyenda.labels.color = token('--text-body');
+        if (!leyendaOriginal) leyendaOriginal = leyenda.labels.generateLabels;
+        leyenda.labels.generateLabels = chart => leyendaOriginal(chart).map(item => {
+            const ds = chart.data.datasets[item.datasetIndex] || {};
+            const esLinea = (ds.type || chart.config.type) === 'line';
+            if (esLinea) {
+                item.pointStyle = 'line';
+                item.strokeStyle = ds.borderColor;
+                item.lineWidth = Math.max(2, Math.min(Number(ds.borderWidth) || 2, 4));
+            } else {
+                item.pointStyle = 'rectRounded';
+                item.lineWidth = 0;
+            }
+            return item;
+        });
+
+        const tip = d.plugins.tooltip;
+        tip.backgroundColor = token('--tooltip-bg');
+        tip.titleColor = token('--tooltip-text');
+        tip.bodyColor = token('--tooltip-text');
+        tip.borderColor = token('--tooltip-border');
+        tip.borderWidth = 1;
+        tip.padding = 10;
+        tip.cornerRadius = 8;
+        tip.boxPadding = 4;
+        tip.usePointStyle = true;
+        tip.titleFont = { weight: '600', size: 12 };
+        tip.bodyFont = { size: 12 };
+
+        d.scale.grid.color = token('--chart-grid');
+        d.scale.border = Object.assign(d.scale.border || {}, { display: false });
+        d.scale.ticks.color = token('--text-muted');
+        d.scale.title.color = token('--text-muted');
+        d.scale.title.font = { size: 12, weight: '500' };
+    }
+
+    // Eje X: nunca más etiquetas de las que entran sin encimarse (fechas en el celular)
+    const ticksQueEntran = {
+        id: 'ticksQueEntran',
+        beforeUpdate(chart) {
+            const x = chart.options.scales && chart.options.scales.x;
+            if (!x || !x.ticks || !chart.width) return;
+            if (chart.$maxTicksPedido === undefined) chart.$maxTicksPedido = x.ticks.maxTicksLimit || 11;
+            const largo = (chart.data.labels || []).reduce((m, l) => Math.max(m, String(l).length), 0);
+            const entran = Math.floor((chart.width - 60) / (largo * 6 + 12));
+            x.ticks.maxTicksLimit = Math.max(2, Math.min(chart.$maxTicksPedido, entran));
+        }
+    };
+    if (typeof Chart !== 'undefined') Chart.register(ticksQueEntran);
+
+    // Un gráfico creado con su pestaña oculta queda sin dibujar: al mostrarla se redibuja
+    function redibujarGraficosVisibles() {
+        if (typeof Chart === 'undefined') return;
+        document.querySelectorAll('.tab-content.active canvas').forEach(canvas => {
+            const grafico = Chart.getChart(canvas);
+            if (!grafico) return;
+            grafico.resize();
+            grafico.update('none');
+        });
+    }
+
+    // En el celular el menú es una tira horizontal: la pestaña activa tiene que quedar a la vista
+    function mostrarPestanaActiva(suave) {
+        const nav = document.querySelector('.tabs');
+        const activa = nav && nav.querySelector('.tab-btn.active');
+        if (!activa || nav.scrollWidth <= nav.clientWidth) return;
+        const caja = activa.getBoundingClientRect();
+        const cajaNav = nav.getBoundingClientRect();
+        const destino = nav.scrollLeft + caja.left - cajaNav.left - (nav.clientWidth - caja.width) / 2;
+        const sinMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        nav.scrollTo({ left: Math.max(0, destino), behavior: suave && !sinMovimiento ? 'smooth' : 'auto' });
     }
 
     function aplicarTema(tema) {
@@ -824,8 +923,13 @@
             original(tabName);
             sincronizarNavegacion();
             refrescarBarraResumen();
+            mostrarPestanaActiva(true);
+            requestAnimationFrame(redibujarGraficosVisibles);
         };
         sincronizarNavegacion();
+        mostrarPestanaActiva(false);
+        window.addEventListener('load', () => mostrarPestanaActiva(false));
+        window.addEventListener('resize', () => mostrarPestanaActiva(false));
 
         // Flechas, Inicio y Fin para moverse entre las secciones
         const nav = document.querySelector('.tabs');

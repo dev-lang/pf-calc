@@ -84,7 +84,7 @@
             <h1>Calculadora de Compra/Venta USD</h1>
             
             <div class="info">
-                <strong>Info:</strong> Calcula cuántos pesos necesitas para comprar dólares o cuántos dólares obtienes al vender pesos según las cotizaciones actuales (se obtienen en vivo desde DolarAPI).
+                Calculá cuántos pesos necesitás para comprar dólares o cuántos dólares obtenés con tus pesos, según la cotización en vivo de DolarAPI.
             </div>
 
             <div class="boxes-row">
@@ -230,7 +230,7 @@
             <h1>Calculadora de Compra de Acciones</h1>
             
             <div class="info">
-                <strong>Info:</strong> Calcula el costo total de comprar acciones incluyendo todos los aranceles, derechos de mercado e IVA correspondientes.
+                Calculá el costo total de comprar acciones, con aranceles, derechos de mercado e IVA incluidos.
             </div>
 
             <form id="accionesForm">
@@ -331,7 +331,7 @@
             <h1>Calculadora de Plazo Fijo</h1>
             
             <div class="info">
-                <strong>Tip:</strong> Esta calculadora te ayuda a determinar el rendimiento de tu plazo fijo considerando diferentes tipos de capitalización de intereses.
+                Calculá cuánto rinde tu plazo fijo según el capital, el plazo, la tasa y el tipo de capitalización de intereses.
             </div>
 
             <form id="calculatorForm">
@@ -438,7 +438,7 @@
             <h1>Calculadora de Cauciones Bursátiles</h1>
             
             <div class="info">
-                <strong>Info:</strong> Las cauciones bursátiles son operaciones de préstamo a muy corto plazo. Ideal para invertir dinero disponible por períodos cortos.
+                Las cauciones bursátiles son préstamos a muy corto plazo: sirven para invertir pesos disponibles por pocos días.
             </div>
 
             <form id="caucionesForm">
@@ -643,7 +643,7 @@
             <h1>Calculadora de Tasa Nominal</h1>
 
             <div class="info">
-                <strong>Info:</strong> Calculá la TNA (Tasa Nominal Anual) de una inversión a partir de cómo evolucionó tu saldo, sin necesidad de conocer la tasa de antemano.
+                Calculá la TNA (Tasa Nominal Anual) de una inversión a partir de cómo evolucionó tu saldo, sin conocer la tasa de antemano.
             </div>
 
             <form id="tnaForm">
@@ -714,7 +714,7 @@
             <h1>Comparador de Inversiones</h1>
 
             <div class="info">
-                <strong>Info:</strong> Cargá el mismo capital y plazo, agregá tantas opciones como quieras (Plazo Fijo, Caución, o una tasa personalizada) y compará cuál te conviene más, ya con los costos descontados.
+                Cargá un mismo capital y plazo, sumá las opciones que quieras (plazo fijo, caución o una tasa propia) y compará cuál conviene más, con los costos ya descontados.
             </div>
 
             <form id="comparadorForm">
@@ -736,7 +736,7 @@
             </form>
 
             <div id="resultsComparador" class="results">
-                <div class="highlight" style="margin-top: 0;">
+                <div class="highlight tabla-wrap" style="margin-top: 0;">
                     <table class="tabla-comparacion" id="tablaComparacion">
                         <thead>
                             <tr>
@@ -757,7 +757,11 @@
             <h1>Dólar vs Inflación</h1>
 
             <div class="info">
-                <strong>Info:</strong> Compará mes a mes cuánto subió cada tipo de dólar contra la inflación (IPC Nivel General, INDEC). La <strong>variación real</strong> es (1 + suba del dólar) ÷ (1 + inflación) − 1: si es positiva, el dólar subió más que los precios; si es negativa, subió menos (el dólar se "abarató" en términos reales). Cotizaciones de venta tomadas del histórico diario de ArgentinaDatos; el mes en curso no se incluye hasta que cierra.
+                Compará mes a mes cuánto subió cada tipo de dólar contra la inflación (IPC Nivel General, INDEC).
+                <details class="info-mas">
+                    <summary><span class="info-mas-abrir">Ver más</span><span class="info-mas-cerrar">Ver menos</span></summary>
+                    <span class="info-mas-texto">La <strong>variación real</strong> es (1 + suba del dólar) ÷ (1 + inflación) − 1: si es positiva, el dólar subió más que los precios; si es negativa, subió menos (el dólar se "abarató" en términos reales). Cotizaciones de venta tomadas del histórico diario de ArgentinaDatos; el mes en curso no se incluye hasta que cierra.</span>
+                </details>
             </div>
 
             <div class="cotizaciones-box ipc-box" id="dvsiResumenBox">
@@ -817,12 +821,12 @@
                     <button type="button" class="btn-refresh" onclick="exportarGraficoDolarIPC()">Exportar gráfico (PNG)</button>
                 </div>
                 <div class="chart-canvas-wrap">
-                    <canvas id="chartDolarIPC"></canvas>
+                    <canvas id="chartDolarIPC" role="img" aria-label="Gráfico de dólar contra inflación. Los mismos datos están en la tabla de abajo."></canvas>
                 </div>
                 <div class="cotizacion-meta" id="dvsiAviso" style="margin-top: 4px;"></div>
             </div>
 
-            <div class="highlight dvsi-tabla-wrap" style="margin-top: 0;">
+            <div class="highlight tabla-wrap dvsi-tabla-wrap" style="margin-top: 0;">
                 <table class="tabla-comparacion" id="tablaDolarIPC">
                     <thead id="dvsiThead"></thead>
                     <tbody id="dvsiTbody"></tbody>
@@ -835,7 +839,11 @@
             <h1>Cauciones (Histórico)</h1>
 
             <div class="info">
-                <strong>Info:</strong> Tasa de caución bursátil en pesos (TNA) por plazo, con el cierre diario publicado por Rava. El cierre es la última operación del día y puede dar saltos: la media móvil de 5 días ayuda a ver la tendencia. Historial desde el 18/05/2026. El plazo de 1 día no opera los viernes (ese día se usa el de 3 días) ni los feriados, y los de 2, 4 y 5 días operan poco.
+                Tasa de caución bursátil en pesos (TNA) por plazo, con el cierre diario publicado por Rava.
+                <details class="info-mas">
+                    <summary><span class="info-mas-abrir">Ver más</span><span class="info-mas-cerrar">Ver menos</span></summary>
+                    <span class="info-mas-texto">El cierre es la última operación del día y puede dar saltos: la media móvil de 5 días ayuda a ver la tendencia. Historial desde el 18/05/2026. El plazo de 1 día no opera los viernes (ese día se usa el de 3 días) ni los feriados, y los de 2, 4 y 5 días operan poco.</span>
+                </details>
             </div>
 
             <div class="cotizaciones-box caucion-hist-box" id="chResumenBox">
@@ -897,7 +905,7 @@
                     <button type="button" class="btn-refresh" onclick="exportarGraficoCauciones()">Exportar gráfico (PNG)</button>
                 </div>
                 <div class="chart-canvas-wrap">
-                    <canvas id="chartCauciones"></canvas>
+                    <canvas id="chartCauciones" role="img" aria-label="Gráfico de tasas de caución por plazo. El promedio mensual está en la tabla de abajo."></canvas>
                 </div>
                 <div class="cotizacion-meta" id="chAviso" style="margin-top: 4px;"></div>
             </div>
@@ -910,13 +918,13 @@
                     <select id="chPlazoReal" onchange="chCambioPlazoReal()"><option value="1" selected>1 día</option><option value="2">2 días</option><option value="3">3 días</option><option value="4">4 días</option><option value="5">5 días</option><option value="7">7 días</option><option value="14">14 días</option><option value="30">30 días</option></select>
                 </div>
                 <div class="chart-canvas-wrap">
-                    <canvas id="chartCaucionesReal"></canvas>
+                    <canvas id="chartCaucionesReal" role="img" aria-label="Gráfico de caución contra inflación por mes."></canvas>
                 </div>
                 <div class="cotizacion-meta" id="chRealMeta" style="margin-top: 4px;"></div>
             </div>
 
             <h2 class="ch-subtitulo">Promedio mensual</h2>
-            <div class="highlight dvsi-tabla-wrap" style="margin-top: 0;">
+            <div class="highlight tabla-wrap dvsi-tabla-wrap" style="margin-top: 0;">
                 <table class="tabla-comparacion" id="tablaCaucionesMensual">
                     <caption class="ch-caption">Promedio de los cierres del mes · debajo: mín. – máx. y días con dato · * mes parcial</caption>
                     <thead id="chThead"></thead>
@@ -930,7 +938,11 @@
             <h1>Inflación (IPC Nivel General)</h1>
 
             <div class="info">
-                <strong>Info:</strong> Evolución del Índice de Precios al Consumidor (Nivel General, Nacional), con variación mensual e interanual calculadas a partir de la serie oficial del INDEC (base diciembre 2016 = 100), publicada en la API de Series de Tiempo de datos.gob.ar.
+                Evolución del Índice de Precios al Consumidor (Nivel General, Nacional), con variación mensual e interanual.
+                <details class="info-mas">
+                    <summary><span class="info-mas-abrir">Ver más</span><span class="info-mas-cerrar">Ver menos</span></summary>
+                    <span class="info-mas-texto">Las variaciones se calculan a partir de la serie oficial del INDEC (base diciembre 2016 = 100), publicada en la API de Series de Tiempo de datos.gob.ar.</span>
+                </details>
             </div>
 
             <div class="cotizaciones-box ipc-box" id="ipcResumenBox">
@@ -987,11 +999,11 @@
                     <button type="button" class="btn-refresh" onclick="exportarGraficoIPC()">Exportar gráfico (PNG)</button>
                 </div>
                 <div class="chart-canvas-wrap">
-                    <canvas id="chartIPC"></canvas>
+                    <canvas id="chartIPC" role="img" aria-label="Gráfico de inflación mensual e interanual. Los mismos datos están en la tabla de abajo."></canvas>
                 </div>
             </div>
 
-            <div class="highlight" style="margin-top: 0;">
+            <div class="highlight tabla-wrap tabla-larga" style="margin-top: 0;" tabindex="0" role="region" aria-label="Tabla de datos">
                 <table class="tabla-comparacion" id="tablaIPC">
                     <thead>
                         <tr>
@@ -1011,7 +1023,11 @@
             <h1>Calculadora de Inflación entre Fechas</h1>
 
             <div class="info">
-                <strong>Info:</strong> Calculá la inflación acumulada entre dos meses cualquiera, usando la misma serie oficial del IPC Nivel General (INDEC, base dic-2016=100) que la pestaña "Inflación (IPC)".
+                Calculá la inflación acumulada entre dos meses cualquiera.
+                <details class="info-mas">
+                    <summary><span class="info-mas-abrir">Ver más</span><span class="info-mas-cerrar">Ver menos</span></summary>
+                    <span class="info-mas-texto">Usa la misma serie oficial del IPC Nivel General (INDEC, base dic-2016 = 100) que la pestaña "Inflación (IPC)".</span>
+                </details>
             </div>
 
             <div class="form-row">
@@ -1055,10 +1071,10 @@
             <h1>Riesgo País (Histórico)</h1>
 
             <div class="info">
-                <strong>Info:</strong> Evolución diaria del Riesgo País (EMBI+ Argentina, en puntos básicos), con variación respecto al día hábil anterior.
+                Evolución diaria del Riesgo País (EMBI+ Argentina, en puntos básicos), con variación respecto al día hábil anterior.
                 <details class="info-mas">
-                    <summary>Ver más</summary>
-                    Fuente: Ámbito, vía ArgentinaDatos. Puede tener un rezago de algunos días hábiles respecto al valor de mercado en tiempo real: la fecha del "Último dato publicado" de abajo siempre refleja el dato más reciente que la API tiene disponible.
+                    <summary><span class="info-mas-abrir">Ver más</span><span class="info-mas-cerrar">Ver menos</span></summary>
+                    <span class="info-mas-texto">Fuente: Ámbito, vía ArgentinaDatos. Puede tener un rezago de algunos días hábiles respecto al valor de mercado en tiempo real: la fecha del "Último dato publicado" de abajo siempre refleja el dato más reciente que la API tiene disponible.</span>
                 </details>
             </div>
 
@@ -1108,13 +1124,13 @@
                     <button type="button" class="btn-refresh" onclick="exportarGraficoRiesgoPais()">Exportar gráfico (PNG)</button>
                 </div>
                 <div class="chart-canvas-wrap">
-                    <canvas id="chartRiesgoPais"></canvas>
+                    <canvas id="chartRiesgoPais" role="img" aria-label="Gráfico del riesgo país. Los mismos datos están en la tabla de abajo."></canvas>
                 </div>
                 <div class="cotizacion-meta" id="riesgoPaisTendenciaInfo"></div>
                 <div class="cotizacion-meta" id="riesgoPaisChartAviso" style="margin-top: 4px;"></div>
             </div>
 
-            <div class="highlight" style="margin-top: 0;">
+            <div class="highlight tabla-wrap tabla-larga" style="margin-top: 0;" tabindex="0" role="region" aria-label="Tabla de datos">
                 <table class="tabla-comparacion" id="tablaRiesgoPais">
                     <thead>
                         <tr>

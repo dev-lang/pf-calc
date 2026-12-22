@@ -273,6 +273,17 @@ function chRenderResumen() {
     const dias = Number(chEl('chPlazoResumen').value);
     const todo = chSeries[dias] || [];
     const set = (id, txt) => { chEl(id).textContent = txt; };
+    // Valor principal + aclaración chica debajo (así no se parte en dos renglones en el celular)
+    const setDoble = (id, valor, nota) => {
+        const el = chEl(id);
+        el.textContent = '';
+        const v = document.createElement('span');
+        v.textContent = valor;
+        const n = document.createElement('small');
+        n.className = 'dato-nota';
+        n.textContent = nota;
+        el.append(v, ' ', n);
+    };
     if (!todo.length) {
         ['chUltimo', 'chVariacion', 'chPromedio30', 'chMinMax'].forEach(id => set(id, '—'));
         set('chMeta', `Sin datos para ${chDias(dias)}.`);
@@ -284,14 +295,14 @@ function chRenderResumen() {
     const p30 = chPromedio30(todo);
     const periodo = chFiltrar(dias).map(p => p.cierre);
 
-    set('chUltimo', `${chPct(ultimo.cierre)} TNA · ${chFecha(ultimo.fecha)}`);
+    setDoble('chUltimo', `${chPct(ultimo.cierre)} TNA`, chFecha(ultimo.fecha));
     if (previo) {
         const dif = ultimo.cierre - previo.cierre;
-        set('chVariacion', `${dif > 0 ? '+' : ''}${chNum(dif)} pp (vs. ${chFecha(previo.fecha)})`);
+        setDoble('chVariacion', `${dif > 0 ? '+' : ''}${chNum(dif)} pp`, `vs. ${chFecha(previo.fecha)}`);
     } else {
         set('chVariacion', '—');
     }
-    set('chPromedio30', `${chPct(p30.prom)} (${p30.n} días con dato)`);
+    setDoble('chPromedio30', chPct(p30.prom), `${p30.n} días con dato`);
     set('chMinMax', periodo.length ? `${chPct(Math.min(...periodo))} / ${chPct(Math.max(...periodo))}` : '—');
     set('chMeta', `${todo.length} días con dato desde el ${chFecha(todo[0].fecha)} · Fuente: Rava Bursátil (cierre diario)`);
     if (typeof mostrarAvisoCaucion === 'function') mostrarAvisoCaucion('chAvisoDatoViejo', ultimo.fecha);
