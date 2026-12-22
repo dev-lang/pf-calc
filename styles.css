@@ -1471,7 +1471,8 @@ a:focus-visible,
 
 .compartir-menu button {
     display: grid;
-    grid-template-columns: 26px 1fr;
+    grid-template-columns: 1fr;
+    row-gap: 1px;
     align-items: center;
     width: 100%;
     margin: 0;
@@ -1488,7 +1489,7 @@ a:focus-visible,
 }
 
 .compartir-menu button small {
-    grid-column: 2;
+    grid-column: 1;
     font-size: 12px;
     font-weight: 400;
     color: var(--text-muted);
@@ -2201,4 +2202,43 @@ select {
         white-space: normal;
         vertical-align: bottom;
     }
+}
+
+/* ===== Avisos y errores con ícono (reemplazan a los emoji ⚠️ / ℹ️) =====
+   El estado no depende solo del color: cada aviso lleva su ícono. */
+.nota-aviso,
+.aviso-dato-viejo,
+#chAviso:not(:empty),
+#dvsiAviso:not(:empty),
+#riesgoPaisChartAviso:not(:empty),
+.cotizacion-error .cotizacion-meta {
+    --icono-nota: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5 15 14H1z' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 6v3.6' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.8' r='.95'/%3E%3C/svg%3E");
+    --color-icono-nota: var(--accent-warning-dark);
+}
+
+.cotizacion-error .cotizacion-meta {
+    --icono-nota: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M8 4.6v4' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.2' r='.95'/%3E%3C/svg%3E");
+    --color-icono-nota: currentColor;
+}
+
+.nota-aviso::before,
+.aviso-dato-viejo::before,
+#chAviso:not(:empty)::before,
+#dvsiAviso:not(:empty)::before,
+#riesgoPaisChartAviso:not(:empty)::before,
+.cotizacion-error .cotizacion-meta:not(:empty)::before {
+    content: '';
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    margin-right: 0.35em;
+    vertical-align: -0.18em;
+    background-color: var(--color-icono-nota);
+    -webkit-mask: var(--icono-nota) center / contain no-repeat;
+    mask: var(--icono-nota) center / contain no-repeat;
+}
+
+/* Una caja con error marca su punto en rojo aunque tenga color propio (p. ej. Cauciones Histórico) */
+.cotizaciones-box.cotizacion-error {
+    --box-accent: var(--accent-danger);
 }

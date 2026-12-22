@@ -1366,6 +1366,7 @@
                 meta.textContent = inflacionMap
                     ? 'Estimado según fórmula oficial del BCRA (Fase 2: ±IPC con rezago T-2). Puede diferir levemente del valor que publica el BCRA.'
                     : 'No se pudo obtener el IPC más reciente; el cálculo puede estar desactualizado.';
+                meta.classList.toggle('nota-aviso', !inflacionMap);
             } catch (error) {
                 console.error('Error al calcular banda cambiaria:', error);
                 box.classList.add('cotizacion-error');
@@ -1992,6 +1993,7 @@
                 } else {
                     tendenciaInfo.textContent = '';
                 }
+                tendenciaInfo.classList.toggle('nota-aviso', Boolean(mostrarTendencia && !regresion));
             }
 
             if (chartRiesgoPaisInstance) {
@@ -2259,6 +2261,7 @@
             if (desde >= hasta) {
                 acumuladaDisplay.textContent = '—';
                 meta.textContent = 'El mes "Desde" debe ser anterior al mes "Hasta".';
+                meta.classList.add('nota-aviso');
                 if (montoRow) montoRow.style.display = 'none';
                 return;
             }
@@ -2267,12 +2270,14 @@
             if (!Number.isFinite(variacion)) {
                 acumuladaDisplay.textContent = '—';
                 meta.textContent = 'No se pudo calcular con los meses seleccionados.';
+                meta.classList.add('nota-aviso');
                 if (montoRow) montoRow.style.display = 'none';
                 return;
             }
 
             acumuladaDisplay.textContent = formatearPorcentajeIPC(variacion);
             meta.textContent = `Entre ${formatearMesIPC(desde)} y ${formatearMesIPC(hasta)} · Serie: IPC Nivel General Nacional (INDEC)`;
+            meta.classList.remove('nota-aviso');
 
             const monto = montoInput ? leerNumero(montoInput) : NaN;
             if (montoRow && montoResult) {
@@ -3288,6 +3293,7 @@
                 console.error('No se pudo cargar la tasa de caución:', e);
                 tasasCaucion = null;
                 meta.textContent = 'No se pudo obtener la última tasa de caución. Cargala a mano.';
+                meta.classList.add('nota-aviso');
             }
         }
 
@@ -3302,6 +3308,7 @@
             if (!d) {
                 const disponibles = Object.keys(tasasCaucion).map(Number).sort((a, b) => a - b).join(', ');
                 meta.textContent = `Sin tasa publicada para ${dias} día(s). Plazos con dato: ${disponibles} días. Cargá la TNA a mano.`;
+                meta.classList.add('nota-aviso');
                 mostrarAvisoCaucion('tasaCaucionAviso', null);
                 return;
             }
@@ -3313,6 +3320,7 @@
             const [anio, mes, dia] = (d.fecha || '').split('-');
             const fecha = dia ? `${dia}/${mes}/${anio}` : '';
             meta.textContent = `Último cierre a ${dias} día(s): ${formatPct(d.tna, 2)} TNA · ${fecha} · Fuente: Rava Bursátil`;
+            meta.classList.remove('nota-aviso');
             mostrarAvisoCaucion('tasaCaucionAviso', d.fecha);
         }
 

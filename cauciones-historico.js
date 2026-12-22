@@ -484,8 +484,10 @@ function chRenderReal() {
     if (!chSeries[dias] || !chInflacion) {
         resumen.innerHTML = '';
         meta.textContent = chInflacion ? `Sin datos para ${chDias(dias)}.` : 'No se pudo obtener la inflación mensual.';
+        meta.classList.add('nota-aviso');
         return;
     }
+    meta.classList.remove('nota-aviso');
 
     const filas = chFilasReal(dias);
     const acum = chAcumuladoReal(filas);
@@ -704,6 +706,7 @@ async function initCaucionesHistorico(forzar = false) {
     if (fallidos.length === necesarios.length) {
         chInicializado = false; // permite reintentar al volver a la pestaña
         box.classList.add('cotizacion-error');
+        ['chUltimo', 'chVariacion', 'chPromedio30', 'chMinMax'].forEach(id => { if (chEl(id)) chEl(id).textContent = '—'; });
         meta.textContent = 'No se pudo cargar el histórico de cauciones. Reintentá con el botón de abajo.';
         return;
     }
