@@ -3,7 +3,7 @@
   "plazo_dias": 7,
   "descripcion": "Caución bursátil en pesos a 7 días, TNA % (apertura, máximo, mínimo, cierre)",
   "fuente": "Rava Bursátil - https://www.rava.com/perfil/CAUCION%207D",
-  "actualizado": "2026-12-21",
+  "actualizado": "2026-12-22",
   "serie": [
     {"fecha":"2026-05-19","apertura":20.3,"maximo":20.3,"minimo":20.3,"cierre":20.3},
     {"fecha":"2026-05-20","apertura":20,"maximo":20,"minimo":20,"cierre":20},
@@ -132,6 +132,7 @@
     {"fecha":"2026-12-14","apertura":23,"maximo":26,"minimo":22,"cierre":24.2},
     {"fecha":"2026-12-15","apertura":22.4,"maximo":25.8,"minimo":19,"cierre":19},
     {"fecha":"2026-12-16","apertura":22.1,"maximo":26,"minimo":19.5,"cierre":21.9},
-    {"fecha":"2026-12-21","apertura":22,"maximo":24,"minimo":20,"cierre":20.1}
+    {"fecha":"2026-12-21","apertura":22,"maximo":24,"minimo":20,"cierre":20.1},
+    {"fecha":"2026-12-22","apertura":23,"maximo":25,"minimo":20,"cierre":20}
   ]
 }
