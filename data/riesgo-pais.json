@@ -1,7 +1,7 @@
 {
   "descripcion": "Riesgo país (EMBI Argentina), puntos básicos, dato diario",
   "fuente": "ArgentinaDatos - https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais",
-  "actualizado": "2026-12-29",
+  "actualizado": "2026-12-30",
   "serie": [
     {"fecha":"1999-01-22","valor":937},
     {"fecha":"1999-02-01","valor":790},
@@ -7779,6 +7779,7 @@
     {"fecha":"2026-12-24","valor":791},
     {"fecha":"2026-12-25","valor":791},
     {"fecha":"2026-12-28","valor":794},
-    {"fecha":"2026-12-29","valor":803}
+    {"fecha":"2026-12-29","valor":803},
+    {"fecha":"2026-12-30","valor":801}
   ]
 }
